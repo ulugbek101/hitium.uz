@@ -1,10 +1,17 @@
+import asyncio
+import json
 from datetime import date
+from unittest import mock
 
-from django.test import SimpleTestCase, TestCase
+import httpx
+from django.contrib.messages import get_messages
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
+from .checks import lead_delivery_check
 from .models import Client, News, Project, Review, Service
+from .notifications import send_to_telegram
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
 from .views import HOME_SECTION_SIZE
 
@@ -154,3 +161,118 @@ class SectionPageTests(PageTestCase):
                            ("projects", "Проекты пока не добавлены"), ("news", "Новостей пока нет")):
             with self.subTest(page):
                 self.assertContains(self.client.get(reverse(page)), text)
+
+
+LEAD = {
+    "full_name": "иван петров",
+    "phone_number": "+998 90 123 45 67",
+    "address": "Ташкент",
+    "message": "<b>Нужен монтаж</b>",
+}
+SEND = "app_main.views.send_to_telegram"
+
+
+class LeadFormTests(PageTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.service = Service.objects.create(name_ru="Монтаж котельных", slug="montazh", description="Text", order=1)
+
+    def post(self, **fields):
+        data = {**LEAD, "service_id": self.service.pk, "next": reverse("our_services"), **fields}
+        return self.client.post(reverse("send_email"), data)
+
+    def last_message(self, response):
+        message = list(get_messages(response.wsgi_request))[-1]
+        return message.tags
+
+    @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=True)
+    def test_lead_sent_and_visitor_stays_on_page(self, send):
+        response = self.post()
+        self.assertRedirects(response, reverse("our_services"), fetch_redirect_response=False)
+        self.assertEqual(self.last_message(response), "success")
+        text = send.await_args.args[0]
+        self.assertIn("Иван Петров", text)
+        self.assertIn("Монтаж котельных", text)
+        # Visitor input must not turn into Telegram markup
+        self.assertIn("&lt;b&gt;Нужен монтаж&lt;/b&gt;", text)
+
+    @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=False)
+    def test_failed_delivery_is_shown_to_visitor(self, send):
+        self.assertEqual(self.last_message(self.post()), "error")
+
+    @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=True)
+    def test_invalid_lead_not_sent(self, send):
+        for fields in ({"phone_number": ""}, {"address": ""}, {"service_id": "abc"}, {"service_id": 999999},
+                       {"full_name": "x" * 101}, {"message": "x" * 2001}):
+            with self.subTest(fields):
+                self.assertEqual(self.last_message(self.post(**fields)), "error")
+        send.assert_not_awaited()
+
+    @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=True)
+    def test_never_redirects_to_another_site(self, send):
+        for url in ("https://evil.example/", "//evil.example/", ""):
+            with self.subTest(url):
+                self.assertRedirects(self.post(next=url), reverse("contacts"), fetch_redirect_response=False)
+
+    def test_only_post_allowed(self):
+        self.assertEqual(self.client.get(reverse("send_email")).status_code, 405)
+
+
+def telegram_handler(failing=(), raising=()):
+    """Mock Telegram API: records which chats were asked and the most requests in flight at the same time."""
+    state = {"chats": [], "in_flight": 0, "max_in_flight": 0}
+
+    async def handler(request):
+        chat_id = json.loads(request.content)["chat_id"]
+        state["chats"].append(chat_id)
+        state["in_flight"] += 1
+        state["max_in_flight"] = max(state["max_in_flight"], state["in_flight"])
+        await asyncio.sleep(0.01)
+        state["in_flight"] -= 1
+        if chat_id in raising:
+            raise httpx.ConnectTimeout("timed out", request=request)
+        if chat_id in failing:
+            return httpx.Response(403, json={"ok": False, "description": "Forbidden: bot was blocked by the user"})
+        return httpx.Response(200, json={"ok": True})
+
+    return httpx.MockTransport(handler), state
+
+
+@override_settings(TELEGRAM_BOT_TOKEN="secret-token", TELEGRAM_CHAT_IDS=[1, 2, 3])
+class TelegramTests(SimpleTestCase):
+    async def test_sends_to_every_chat_at_once(self):
+        transport, state = telegram_handler()
+        self.assertTrue(await send_to_telegram("text", transport=transport))
+        self.assertCountEqual(state["chats"], [1, 2, 3])
+        self.assertEqual(state["max_in_flight"], 3)
+
+    async def test_one_chat_getting_it_is_enough_and_failures_are_logged_without_token(self):
+        transport, _ = telegram_handler(failing={2}, raising={3})
+        with self.assertLogs("app_main.notifications", "ERROR") as logs:
+            self.assertTrue(await send_to_telegram("text", transport=transport))
+        self.assertEqual(len(logs.records), 2)
+        self.assertNotIn("secret-token", "\n".join(logs.output))
+
+    async def test_lost_when_nobody_got_it(self):
+        transport, _ = telegram_handler(failing={1, 2, 3})
+        with self.assertLogs("app_main.notifications", "ERROR"):
+            self.assertFalse(await send_to_telegram("text", transport=transport))
+
+    @override_settings(TELEGRAM_BOT_TOKEN="")
+    async def test_not_sent_without_token(self):
+        transport, state = telegram_handler()
+        with self.assertLogs("app_main.notifications", "ERROR"):
+            self.assertFalse(await send_to_telegram("text", transport=transport))
+        self.assertEqual(state["chats"], [])
+
+
+class LeadDeliveryCheckTests(SimpleTestCase):
+    @override_settings(TELEGRAM_BOT_TOKEN="token", TELEGRAM_CHAT_IDS=[1])
+    def test_configured(self):
+        self.assertEqual(lead_delivery_check(None), [])
+
+    @override_settings(TELEGRAM_BOT_TOKEN="", TELEGRAM_CHAT_IDS=[])
+    def test_warns_when_not_configured(self):
+        [warning] = lead_delivery_check(None)
+        self.assertEqual(warning.id, "app_main.W001")
+        self.assertIn("TELEGRAM_BOT_TOKEN, ADMINS", warning.msg)
