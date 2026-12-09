@@ -42,15 +42,25 @@ def switch_language(request):
     return response
 
 
+ROBOTS_TXT = "\n".join([
+    "User-agent: *",
+    "Allow: /",
+    # Service URLs: language switch and the lead form endpoint
+    "Disallow: /switch-language/",
+    "Disallow: /i18n/",
+    "Disallow: /*/send-email/",
+    # Yandex: links with UTM tags are the same page
+    "Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term",
+    # The admin is not listed on purpose: crawlers must reach it to see its X-Robots-Tag noindex,
+    # and the file is public, so it would only point at the admin
+    "",
+    "Sitemap: https://hitium.uz/sitemap.xml",
+    "",
+])
+
+
 def robots_txt(request):
-    lines = [
-        "User-agent: *",
-        "Allow: /",
-        "Disallow: /switch-language/",
-        "",
-        "Sitemap: https://hitium.uz/sitemap.xml",
-    ]
-    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+    return HttpResponse(ROBOTS_TXT, content_type="text/plain")
 
 
 urlpatterns = [
