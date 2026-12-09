@@ -21,7 +21,7 @@ from .checks import lead_delivery_check
 from .leads_bot import (
     MESSAGE_PREVIEW, PAGE_SIZE, SEPARATOR, IsAdmin, format_lead, format_page, get_page, page_keyboard,
 )
-from .models import Client, Lead, News, Project, ProjectImage, Review, Service
+from .models import Client, Lead, News, Project, ProjectImage, Review, Service, ServiceFAQ
 from .notifications import send_to_telegram
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
 from .views import HOME_SECTION_SIZE
@@ -350,6 +350,9 @@ class ServiceProjectsTests(PageTestCase):
             for project in create_projects(count):
                 project.services.add(service)
                 ProjectImage.objects.create(project=project, image="project-photos/p.jpg")
+            ServiceFAQ.objects.bulk_create(
+                ServiceFAQ(service=service, question_ru=f"Q{i}", answer_ru="A", order=i) for i in range(count)
+            )
 
         def queries(service):
             with CaptureQueriesContext(connection) as context:
@@ -388,6 +391,62 @@ class ServiceProjectsTests(PageTestCase):
             ["izgotovlenie-i-ustanovka-tankov-dlya-dinay-v-ahangarane"],
         )
         self.assertEqual(Project.services.through.objects.count(), 3)
+
+
+service_drafts_migration = importlib.import_module("app_main.migrations.0010_service_drafts")
+
+
+class ServiceSpecificsTests(PageTestCase):
+    def setUp(self):
+        super().setUp()
+        self.service = create_services(1)[0]
+        self.url = reverse("service_detail", kwargs={"slug": self.service.slug, "id": self.service.id})
+
+    def test_empty_blocks_hidden_and_general_promises_shown(self):
+        response = self.client.get(self.url)
+        for text in ("Оборудование и бренды", "Этапы работ", "Вопросы и ответы", "FAQPage"):
+            self.assertNotContains(response, text)
+        self.assertContains(response, "Выполняем в срок")
+        self.assertContains(response, "Стоимость рассчитывается на этапе подготовки коммерческого предложения.")
+
+    def test_filled_blocks_shown(self):
+        Service.objects.filter(pk=self.service.pk).update(
+            duration_ru="от 2 недель", price_ru="от 15 000 000 сум",
+            equipment_ru="KHS\n\n  Tetra Pak  ", steps_ru="Проект\nМонтаж",
+        )
+        ServiceFAQ.objects.create(service=self.service, question_ru="Есть гарантия?", answer_ru="Да, 1 год.", order=1)
+
+        response = self.client.get(self.url)
+        for text in ("от 2 недель", "от 15 000 000 сум", "Оборудование и бренды", "Этапы работ", "Вопросы и ответы",
+                     "Есть гарантия?", "Да, 1 год."):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "Выполняем в срок")
+        self.assertEqual(Service.objects.get(pk=self.service.pk).equipment_list, ["KHS", "Tetra Pak"])
+
+        faq_page = next(doc for doc in map(json.loads, LD_JSON.findall(response.content.decode())) if doc["@type"] == "FAQPage")
+        self.assertEqual(faq_page["mainEntity"][0]["name"], "Есть гарантия?")
+        self.assertEqual(faq_page["mainEntity"][0]["acceptedAnswer"]["text"], "Да, 1 год.")
+
+    def test_lists_survive_empty_translations(self):
+        self.assertEqual((Service(equipment_ru=None).equipment_list, Service(steps_ru=None).steps_list), ([], []))
+
+    def test_drafts_fill_only_empty_fields_and_never_duplicate_faqs(self):
+        service = Service.objects.create(
+            name_ru="Котельные", slug_ru="montazh-kotelnykh", slug="montazh-kotelnykh", description="Text",
+            steps_ru="Свои этапы",
+        )
+        for _ in range(2):
+            service_drafts_migration.fill_drafts(django_apps, None)
+
+        service.refresh_from_db()
+        self.assertEqual(service.steps_ru, "Свои этапы")
+        self.assertIn("Газовые котлы", service.equipment_ru)
+        self.assertIn("Gas boilers", service.equipment_en)
+        self.assertEqual(service.equipment, service.equipment_ru)
+        faqs = list(service.faqs.order_by("order"))
+        self.assertEqual(len(faqs), 2)
+        self.assertEqual(faqs[-1].question_ru, "Как узнать стоимость?")
+        self.assertEqual(faqs[0].question_uz, "Qanday obyektlar uchun qozonxonalar montaj qilasiz?")
 
 
 ANALYTICS = {
