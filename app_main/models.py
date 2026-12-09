@@ -44,6 +44,13 @@ class Project(BaseModel):
     slug = models.SlugField(max_length=250, verbose_name="Слаг")
     description = models.TextField(verbose_name="Описание (что было сделано)")
     finished_date = models.DateField(verbose_name="Когда это было сделано")
+    services = models.ManyToManyField(
+        to=Service,
+        related_name="projects",
+        blank=True,
+        verbose_name="Услуги",
+        help_text="Проект показывается на страницах этих услуг",
+    )
 
     def __str__(self):
         return self.name
