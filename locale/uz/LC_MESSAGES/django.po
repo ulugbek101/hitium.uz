@@ -882,3 +882,9 @@ msgstr "Litsenziya va ruxsatnomalar"
 
 msgid "Проект"
 msgstr "Loyiha"
+
+msgid "Статья"
+msgstr "Maqola"
+
+msgid "Связанные услуги"
+msgstr "Bog‘liq xizmatlar"

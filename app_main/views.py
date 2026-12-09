@@ -158,7 +158,7 @@ def news_detail(request, slug, id):
     news_item, redirect_response = get_page_object(request, News, "news_detail", slug, id)
     if redirect_response:
         return redirect_response
-    prefetch_related_objects([news_item], "media")
+    prefetch_related_objects([news_item], "media", "services")
     services = Service.objects.order_by('order')
 
     # Every language version, so the in-page switcher can change the text without a reload

@@ -734,3 +734,9 @@ msgstr "Licences and permits"
 
 msgid "Проект"
 msgstr "Project"
+
+msgid "Статья"
+msgstr "Article"
+
+msgid "Связанные услуги"
+msgstr "Related services"
