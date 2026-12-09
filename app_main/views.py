@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.contrib import messages
-from django.http import HttpResponseNotAllowed
-from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Prefetch, Q
+from django.http import Http404, HttpResponseNotAllowed, HttpResponsePermanentRedirect
+from django.shortcuts import render, redirect
+from django.db.models import Prefetch, prefetch_related_objects
+from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.formats import date_format
 from django.utils.translation import get_language, gettext as _
@@ -31,8 +32,28 @@ def latest_projects():
     return Project.objects.prefetch_related("project_images").order_by('-finished_date', '-id')
 
 
+def get_page_object(request, model, url_name, slug, id):
+    """
+    (object, redirect) for a /<slug>/<id>/ page. The object is found by id, or by slug when the id is unknown
+    (old links). Any URL other than the object's own is sent there permanently, query string (UTM tags) kept:
+    so a page has a single address, and a slug of one object with the id of another can't make a 500.
+    Only the object row is read here; related rows are fetched by the caller once the page is known to be served.
+    """
+    obj = model.objects.filter(pk=id).first() or model.objects.filter(slug=slug).first()
+    if obj is None:
+        raise Http404
+    canonical_slug = obj.slug or obj.slug_ru
+    if (slug, id) == (canonical_slug, obj.pk):
+        return obj, None
+    url = reverse(url_name, kwargs={"slug": canonical_slug, "id": obj.pk})
+    if request.META.get("QUERY_STRING"):
+        url = f"{url}?{request.META['QUERY_STRING']}"
+    return obj, HttpResponsePermanentRedirect(url)
+
+
 def home_page(request):
-    services = Service.objects.order_by('order')
+    # One query serves both the services section and the lead form's list
+    services = list(Service.objects.order_by('order'))
     clients = Client.objects.all()
     gallery_images = GalleryImage.objects.all()
     home_services, more_services = home_section(services)
@@ -58,12 +79,12 @@ def home_page(request):
 
 
 def service_detail(request, slug, id):
+    service, redirect_response = get_page_object(request, Service, "service_detail", slug, id)
+    if redirect_response:
+        return redirect_response
+    # Related rows come one query each, however many projects, photos and questions there are
+    prefetch_related_objects([service], Prefetch("projects", queryset=latest_projects()), "faqs", "service_images")
     services = Service.objects.order_by('order')
-    # The service's projects with their photos come in two queries, however many projects there are
-    service = get_object_or_404(
-        Service.objects.prefetch_related(Prefetch("projects", queryset=latest_projects()), "faqs"),
-        Q(slug=slug) | Q(id=id),
-    )
 
     context = {
         "services": services,
@@ -74,10 +95,10 @@ def service_detail(request, slug, id):
 
 
 def project_detail(request, slug, id):
-    project = get_object_or_404(
-        Project.objects.prefetch_related("project_images", "services"),
-        Q(slug=slug) | Q(id=id)
-    )
+    project, redirect_response = get_page_object(request, Project, "project_detail", slug, id)
+    if redirect_response:
+        return redirect_response
+    prefetch_related_objects([project], "project_images", "services")
     services = Service.objects.order_by('order')
 
     context = {
@@ -128,7 +149,10 @@ def news(request):
 
 
 def news_detail(request, slug, id):
-    news_item = get_object_or_404(News.objects.prefetch_related("media"), id=id)
+    news_item, redirect_response = get_page_object(request, News, "news_detail", slug, id)
+    if redirect_response:
+        return redirect_response
+    prefetch_related_objects([news_item], "media")
     services = Service.objects.order_by('order')
 
     # Every language version, so the in-page switcher can change the text without a reload
