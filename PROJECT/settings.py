@@ -15,6 +15,21 @@ TELEGRAM_CHAT_IDS = env.list("ADMINS", subcast=int, default=[])
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=['127.0.0.1', 'localhost'])
 
+# Company contacts: the one place for the site pages and the structured data.
+# The address and working days are translated in app_main/context_processors.py.
+CONTACTS = {
+    "phone": "+998974458838",
+    "phone_display": "+998 97 445 88 38",
+    "email": "hitium@mail.ru",
+    "telegram": "https://t.me/hitium",
+    "instagram": "https://www.instagram.com/hitiumuz/",
+    "latitude": 41.248617,
+    "longitude": 69.329485,
+    "opens": "09:00",
+    "closes": "18:00",
+    "work_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+}
+
 DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # form form data
 FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # for file data (like images)
 
