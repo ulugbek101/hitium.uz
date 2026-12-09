@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils.translation import gettext
 
@@ -234,6 +235,24 @@ class NewsMedia(BaseModel):
         verbose_name = "Медиафайл новости"
         verbose_name_plural = "Фото и видео"
         ordering = ['id']
+
+
+class License(BaseModel):
+    """A licence or permit shown as a PDF on the contacts page (audit item 06)."""
+
+    title = models.CharField(max_length=255, verbose_name="Название", help_text="Например: Лицензия на монтаж котельного оборудования")
+    file = models.FileField(
+        upload_to="licenses/", verbose_name="Файл PDF", validators=[FileExtensionValidator(["pdf"])],
+    )
+    order = models.PositiveIntegerField(default=1, verbose_name="Порядок")
+
+    def __str__(self):
+        return self.title
+
+    class Meta:
+        verbose_name = "Лицензия или разрешение"
+        verbose_name_plural = "Лицензии и разрешения"
+        ordering = ["order", "id"]
 
 
 class Lead(BaseModel):

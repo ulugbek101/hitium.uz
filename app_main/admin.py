@@ -7,6 +7,7 @@ from unfold.admin import ModelAdmin, StackedInline, TabularInline
 
 from .models import (
     Service, ServiceImage, ServiceFAQ, Project, ProjectImage, Client, GalleryImage, Review, News, NewsMedia, Lead,
+    License,
 )
 
 admin.site.unregister(Group)
@@ -137,6 +138,14 @@ class NewsAdmin(ModelAdmin):
         'slug_en': ['title_en'],
         'description': ['description_ru'],
     }
+
+
+@admin.register(License)
+class LicenseAdmin(ModelAdmin):
+    list_display = ("title", "order")
+    list_editable = ("order",)
+    # Only the per-language fields: the base one mirrors the current language
+    exclude = ("title",)
 
 
 @admin.register(Lead)

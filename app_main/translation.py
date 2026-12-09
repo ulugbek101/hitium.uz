@@ -1,5 +1,10 @@
 from modeltranslation.translator import register, TranslationOptions
-from .models import Service, ServiceFAQ, Project, ProjectImage, GalleryImage, News, NewsMedia
+from .models import Service, ServiceFAQ, Project, ProjectImage, GalleryImage, News, NewsMedia, License
+
+
+@register(License)
+class LicenseTranslationOptions(TranslationOptions):
+    fields = ('title',)
 
 
 @register(Service)
