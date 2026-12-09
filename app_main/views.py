@@ -187,7 +187,8 @@ async def send_email(request):
     if await send_to_telegram(lead_message(lead)):
         # update() skips auto_now fields, so `updated` is set here
         await Lead.objects.filter(pk=lead.pk).aupdate(is_delivered=True, updated=timezone.now())
-        messages.success(request, _("Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время."))
+        # The tag is the analytics goal reported on the page the visitor returns to
+        messages.success(request, _("Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время."), extra_tags="lead_sent")
     else:
         messages.error(request, _("Не удалось отправить заявку. Позвоните нам или напишите в Telegram."))
     return redirect(back)
