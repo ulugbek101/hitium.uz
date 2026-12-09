@@ -3,6 +3,8 @@ from urllib.parse import urlparse
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
+from django.templatetags.static import static as static_url
+from django.views.generic import RedirectView
 from django.urls import path, include
 from django.conf.urls.i18n import i18n_patterns
 
@@ -64,6 +66,8 @@ def robots_txt(request):
 
 
 urlpatterns = [
+    # Browsers and Yandex ask for it at the root; on prod nginx serves the file before Django
+    path('favicon.ico', RedirectView.as_view(url=static_url('images/favicon.ico'), permanent=True)),
     path('admin/', admin.site.urls),
     path('switch-language/', switch_language, name='switch_language'),
     path('i18n/', include('django.conf.urls.i18n')),
