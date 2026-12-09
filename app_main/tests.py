@@ -393,6 +393,79 @@ class ServiceProjectsTests(PageTestCase):
         self.assertEqual(Project.services.through.objects.count(), 3)
 
 
+class PageAddressTests(PageTestCase):
+    """A /<slug>/<id>/ page has one address: any other is sent there for good, and none ends in a 500."""
+
+    def setUp(self):
+        super().setUp()
+        self.objects = {
+            "service_detail": create_services(2),
+            "project_detail": create_projects(2),
+            "news_detail": create_news(2),
+        }
+
+    def url(self, name, slug, id):
+        return reverse(name, kwargs={"slug": slug, "id": id})
+
+    def test_own_address_served(self):
+        for name, (obj, _) in self.objects.items():
+            with self.subTest(name):
+                self.assertEqual(self.client.get(self.url(name, obj.slug, obj.pk)).status_code, 200)
+
+    def test_other_addresses_redirect_permanently_keeping_query(self):
+        for name, (obj, other) in self.objects.items():
+            own = self.url(name, obj.slug, obj.pk)
+            # The live site's 500: the slug of one object with the id of another
+            for wrong in (self.url(name, other.slug, obj.pk), self.url(name, "no-such-slug", obj.pk),
+                          self.url(name, obj.slug, 999999)):
+                with self.subTest(wrong):
+                    response = self.client.get(wrong + "?utm_source=test")
+                    self.assertRedirects(response, own + "?utm_source=test", status_code=301,
+                                         fetch_redirect_response=False)
+
+    def test_unknown_page_is_404(self):
+        for name in self.objects:
+            with self.subTest(name):
+                self.assertEqual(self.client.get(self.url(name, "no-such-slug", 999999)).status_code, 404)
+
+    def test_redirect_reads_only_the_object(self):
+        service, other = self.objects["service_detail"]
+        with self.assertNumQueries(1):
+            self.client.get(self.url("service_detail", other.slug, service.pk))
+
+
+class QueryCountTests(PageTestCase):
+    """Pages read related rows one query per relation, whatever their number: these counts must not grow."""
+
+    def setUp(self):
+        super().setUp()
+        self.service = create_services(3)[0]
+        projects = create_projects(3)
+        for project in projects:
+            project.services.add(self.service)
+            ProjectImage.objects.create(project=project, image="project-photos/p.jpg")
+        ServiceFAQ.objects.create(service=self.service, question_ru="Q", answer_ru="A")
+        self.project = projects[0]
+        self.news = create_news(3)[0]
+        create_reviews(2)
+        Client.objects.create(name="Client", image="client-photos/client.png")
+
+    def test_query_counts(self):
+        pages = {
+            # services, reviews, projects + photos, news + media, clients
+            reverse("home_page"): 7,
+            # service, its projects + their photos, FAQ, photos, services for the form
+            reverse("service_detail", kwargs={"slug": self.service.slug, "id": self.service.id}): 6,
+            # project, photos, services, services for the form
+            reverse("project_detail", kwargs={"slug": self.project.slug, "id": self.project.id}): 4,
+            # news, media, services for the form
+            reverse("news_detail", kwargs={"slug": self.news.slug, "id": self.news.id}): 3,
+        }
+        for url, count in pages.items():
+            with self.subTest(url), self.assertNumQueries(count):
+                self.client.get(url)
+
+
 service_drafts_migration = importlib.import_module("app_main.migrations.0010_service_drafts")
 
 
