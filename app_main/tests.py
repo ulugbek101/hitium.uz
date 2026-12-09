@@ -26,7 +26,7 @@ from .leads_bot import (
 )
 from .models import Client, Lead, News, Project, ProjectImage, Review, Service, ServiceFAQ
 from .notifications import send_to_telegram
-from .templatetags.seo import excerpt
+from .text import excerpt
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
 from .views import HOME_SECTION_SIZE, server_error
 
@@ -597,6 +597,41 @@ class MarkupTests(PageTestCase):
         self.assertEqual(excerpt("Коротко", 20), "Коротко")
         self.assertEqual(excerpt("Слово, ещё слово", 7), "Слово")
         self.assertEqual(excerpt(None, 10), "")
+
+
+class SearchTextTests(PageTestCase):
+    def setUp(self):
+        super().setUp()
+        self.service = Service.objects.create(
+            name_ru="Монтаж котельных", slug_ru="kotelnye", slug="kotelnye", order=1,
+            description_ru="Монтаж котельных — это комплекс работ " + "по установке котлов и обвязке " * 10,
+        )
+        self.url = reverse("service_detail", kwargs={"slug": "kotelnye", "id": self.service.id})
+
+    def meta(self, html, name):
+        return re.search(rf'<meta name="{name}" content="([^"]*)"', html).group(1)
+
+    def test_fallbacks_name_the_city_and_never_cut_mid_word(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("<title>Монтаж котельных в Ташкенте | HITIUM</title>", html)
+        self.assertIn(">Монтаж котельных</h1>", html)
+        description = self.meta(html, "description")
+        self.assertLessEqual(len(description), 160)
+        self.assertFalse(description.endswith(("…", "...")))
+        self.assertTrue(self.service.description_ru.startswith(description))
+        self.assertEqual(self.service.description_ru[len(description)], " ")
+
+    def test_own_texts_used_when_set(self):
+        Service.objects.filter(pk=self.service.pk).update(
+            seo_title_ru="Монтаж котельных под ключ в Ташкенте | HITIUM",
+            h1_ru="Монтаж котельных под ключ в Ташкенте",
+            meta_description_ru="Котельные под ключ в Ташкенте. Звоните.",
+        )
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("<title>Монтаж котельных под ключ в Ташкенте | HITIUM</title>", html)
+        self.assertIn(">Монтаж котельных под ключ в Ташкенте</h1>", html)
+        self.assertEqual(self.meta(html, "description"), "Котельные под ключ в Ташкенте. Звоните.")
+        self.assertEqual(html.count("<h1"), 1)
 
 
 class ErrorPageTests(PageTestCase):
