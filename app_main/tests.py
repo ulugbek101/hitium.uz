@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import html
 import importlib
 import json
@@ -14,6 +15,7 @@ from django.apps import apps as django_apps
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.contrib.messages import get_messages
+from django.contrib.staticfiles import finders
 from django.db import connection
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
@@ -773,6 +775,16 @@ class ArticleTests(PageTestCase):
         content = self.client.get("/sitemap.xml").content.decode()
         url = next(url for url in re.findall(r"<url>(.*?)</url>", content, re.S) if "kak-vybrat-chiller" in url)
         self.assertEqual(set(re.findall(r'hreflang="([^"]+)"', url)), {"ru", "uz", "en", "x-default"})
+
+
+class AssetVersionTests(PageTestCase):
+    def test_styles_carry_a_content_version(self):
+        page = self.client.get(reverse("home_page")).content.decode()
+        version = re.search(r'href="/static/css/tailwind\.css\?v=([0-9a-f]{10})"', page)
+        self.assertIsNotNone(version)
+        with open(finders.find("css/tailwind.css"), "rb") as file:
+            self.assertEqual(version.group(1), hashlib.md5(file.read()).hexdigest()[:10])
+        self.assertRegex(page, r'href="/static/css/index\.css\?v=[0-9a-f]{10}"')
 
 
 class ErrorPageTests(PageTestCase):
