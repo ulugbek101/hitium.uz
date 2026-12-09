@@ -162,3 +162,32 @@ class NewsMedia(BaseModel):
         verbose_name = "Медиафайл новости"
         verbose_name_plural = "Фото и видео"
         ordering = ['id']
+
+
+class Lead(BaseModel):
+    """
+    Service request from the site forms. Saved before it is sent to Telegram,
+    so a lead is kept even when Telegram is down. `created` is stored in UTC and shown in TIME_ZONE.
+    """
+
+    full_name = models.CharField(max_length=100, verbose_name="Имя")
+    phone_number = models.CharField(max_length=30, verbose_name="Телефон")
+    address = models.CharField(max_length=255, verbose_name="Адрес")
+    service = models.ForeignKey(
+        to=Service, on_delete=models.SET_NULL, null=True, blank=True, related_name="leads", verbose_name="Услуга",
+    )
+    # The name as it was when the lead came in: services get renamed or deleted
+    service_name = models.CharField(max_length=200, verbose_name="Название услуги")
+    message = models.TextField(blank=True, verbose_name="Сообщение")
+    page = models.CharField(max_length=500, blank=True, verbose_name="Страница", help_text="С какой страницы отправлена заявка")
+    language = models.CharField(max_length=5, blank=True, verbose_name="Язык сайта")
+    is_delivered = models.BooleanField(default=False, verbose_name="Доставлена в Telegram")
+
+    def __str__(self):
+        return f"№{self.pk} {self.full_name}"
+
+    class Meta:
+        verbose_name = "Заявка"
+        verbose_name_plural = "Заявки"
+        # Newest first; the primary key index serves this order
+        ordering = ["-id"]
