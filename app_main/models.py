@@ -178,6 +178,16 @@ class Review(BaseModel):
         verbose_name="Показывать отзыв ?",
         help_text="Если отключить, то отзыв не будет показываться. Вместо удаления можно просто отключить видимость",
     )
+    # Text next to the video, so search engines and visitors without sound get the review too (audit item 05)
+    author_name = models.CharField(max_length=150, blank=True, verbose_name="Автор", help_text="Имя и фамилия")
+    author_position = models.CharField(max_length=150, blank=True, verbose_name="Должность автора")
+    summary = models.TextField(
+        blank=True, verbose_name="Текст отзыва", help_text="Расшифровка или краткое содержание видео",
+    )
+    project = models.ForeignKey(
+        to="Project", on_delete=models.SET_NULL, null=True, blank=True, related_name="reviews",
+        verbose_name="Проект", help_text="Проект, выполненный для этого клиента",
+    )
 
     def __str__(self):
         return f"{self.fullname} - {self.created.strftime('%d.%m.%Y %H:%M')}"

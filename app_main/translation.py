@@ -1,5 +1,10 @@
 from modeltranslation.translator import register, TranslationOptions
-from .models import Service, ServiceFAQ, Project, ProjectImage, GalleryImage, News, NewsMedia, License
+from .models import Service, ServiceFAQ, Project, ProjectImage, GalleryImage, News, NewsMedia, License, Review
+
+
+@register(Review)
+class ReviewTranslationOptions(TranslationOptions):
+    fields = ('author_position', 'summary')
 
 
 @register(License)

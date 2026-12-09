@@ -114,7 +114,11 @@ class GalleryImageAdmin(ModelAdmin):
 
 @admin.register(Review)
 class ReviewAdmin(ModelAdmin):
-    ...
+    list_display = ("fullname", "author_name", "project", "is_active")
+    list_editable = ("is_active",)
+    list_select_related = ("project",)
+    # Only the per-language fields: the base ones mirror the current language
+    exclude = ("author_position", "summary")
 
 
 class NewsMediaInline(TabularInline):
