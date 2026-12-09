@@ -27,7 +27,11 @@ def home_section(queryset):
 
 
 def visible_reviews():
-    return Review.objects.filter(is_active=True).exclude(video__isnull=True).exclude(video='').order_by('-id')
+    # The project comes in the same query: each review links to it
+    return (
+        Review.objects.filter(is_active=True).exclude(video__isnull=True).exclude(video='')
+        .select_related("project").order_by('-id')
+    )
 
 
 def latest_projects():

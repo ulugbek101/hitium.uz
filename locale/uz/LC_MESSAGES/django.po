@@ -879,3 +879,6 @@ msgstr "Hisob raqami"
 
 msgid "Лицензии и разрешения"
 msgstr "Litsenziya va ruxsatnomalar"
+
+msgid "Проект"
+msgstr "Loyiha"

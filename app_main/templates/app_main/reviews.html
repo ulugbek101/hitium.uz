@@ -1,5 +1,5 @@
 {% extends 'base2.html' %}
-{% load bento i18n static %}
+{% load i18n static %}
 
 {% block title %}{% trans 'Отзывы' %} | HITIUM{% endblock %}
 {% block meta_description %}{% trans 'Видеоотзывы клиентов о работе с HITIUM.' %}{% endblock %}
@@ -28,9 +28,9 @@
     <p class="text-[#a5a5a5] text-sm lg:text-base text-center max-w-2xl mx-auto">{% trans 'Видеоотзывы клиентов о работе с HITIUM.' %}</p>
 
     {% if reviews %}
-        <div class="{% bento_grid %} mt-8 lg:mt-12">
-            {% for review, span in reviews|featured_bento %}
-                {% include 'app_main/_review_tile.html' %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mt-8 lg:mt-12">
+            {% for review in reviews %}
+                {% include 'app_main/_review_card.html' %}
             {% endfor %}
         </div>
     {% else %}

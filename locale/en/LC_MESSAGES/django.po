@@ -731,3 +731,6 @@ msgstr "Bank account"
 
 msgid "Лицензии и разрешения"
 msgstr "Licences and permits"
+
+msgid "Проект"
+msgstr "Project"

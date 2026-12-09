@@ -1,0 +1,29 @@
+{% load i18n %}
+{% comment %}
+Video review card for the reviews page: the video, then who said it and what, as text (audit item 05).
+Opens components/_video_modal.html. Params: review. Empty fields are left out.
+{% endcomment %}
+<article class="flex flex-col rounded-xl overflow-hidden bg-white/5 border border-white/10">
+    <div class="js-video relative aspect-video bg-black cursor-pointer group" data-src="{{ review.video.url }}" data-title="{{ review.fullname }}">
+        <video data-src="{{ review.video.url }}#t=0.1" class="absolute inset-0 w-full h-full object-cover" preload="none" muted playsinline></video>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+        <span class="material-symbols-outlined absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white bg-[#ff5a00] rounded-full p-3 group-hover:scale-110 transition-transform" style="font-size:28px;">play_arrow</span>
+    </div>
+    <div class="flex flex-col gap-2 p-4 lg:p-5 grow">
+        <h2 class="font-accent font-semibold text-white text-base lg:text-lg">{{ review.fullname }}</h2>
+        {% if review.author_name or review.author_position %}
+        <p class="text-[#a5a5a5] text-sm">
+            {{ review.author_name }}{% if review.author_name and review.author_position %}, {% endif %}{{ review.author_position|default:"" }}
+        </p>
+        {% endif %}
+        {% if review.summary %}
+        <blockquote class="text-sm text-white/90 leading-relaxed border-l-2 border-[#ff5a00] pl-3">{{ review.summary|linebreaksbr }}</blockquote>
+        {% endif %}
+        {% if review.project %}
+        <a href="{% url 'project_detail' slug=review.project.slug id=review.project.id %}"
+           class="mt-auto pt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#ff5a00] hover:underline">
+            <span class="material-symbols-outlined" style="font-size:18px;">apartment</span>{% trans 'Проект' %}: {{ review.project.name }}
+        </a>
+        {% endif %}
+    </div>
+</article>
