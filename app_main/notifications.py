@@ -3,8 +3,21 @@ import logging
 
 import httpx
 from django.conf import settings
+from django.utils.html import escape
 
 logger = logging.getLogger(__name__)
+
+
+def lead_message(lead):
+    """Telegram HTML about a new lead; visitor input is escaped so it can't turn into markup."""
+    return (
+        f"<b>НОВЫЙ ЗАКАЗ №{lead.pk} | Hitium.uz</b>\n\n"
+        f"ФИО: <b>{escape(lead.full_name.title())}</b>\n"
+        f"Номер телефона: <b><code>{escape(lead.phone_number)}</code></b>\n"
+        f"Сообщение: <i>{escape(lead.message)}</i>\n\n"
+        f"Адрес: <b>{escape(lead.address)}</b>\n"
+        f"Тип услуги: <b>{escape(lead.service_name)}</b>"
+    )
 
 TELEGRAM_SEND_URL = "https://api.telegram.org/bot{token}/sendMessage"
 # A lead waits on Telegram before the visitor sees the result, so a slow API must not hold the page for long

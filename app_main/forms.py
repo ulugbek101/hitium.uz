@@ -1,7 +1,8 @@
 from django import forms
 from django.urls import reverse
-from django.utils.html import escape
 from django.utils.http import url_has_allowed_host_and_scheme
+
+from .models import Lead
 
 
 class LeadForm(forms.Form):
@@ -13,15 +14,17 @@ class LeadForm(forms.Form):
     service_id = forms.IntegerField(min_value=1)
     message = forms.CharField(max_length=2000, required=False)
 
-    def telegram_text(self, service_name):
+    def build_lead(self, service_name, **fields):
+        """The lead as entered, not saved yet."""
         data = self.cleaned_data
-        return (
-            f"<b>НОВЫЙ ЗАКАЗ | Hitium.uz</b>\n\n"
-            f"ФИО: <b>{escape(data['full_name'].title())}</b>\n"
-            f"Номер телефона: <b><code>{escape(data['phone_number'])}</code></b>\n"
-            f"Сообщение: <i>{escape(data['message'])}</i>\n\n"
-            f"Адрес: <b>{escape(data['address'])}</b>\n"
-            f"Тип услуги: <b>{escape(service_name)}</b>"
+        return Lead(
+            full_name=data["full_name"],
+            phone_number=data["phone_number"],
+            address=data["address"],
+            message=data["message"],
+            service_id=data["service_id"],
+            service_name=service_name,
+            **fields,
         )
 
 

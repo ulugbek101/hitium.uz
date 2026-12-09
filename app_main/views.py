@@ -3,13 +3,13 @@ from django.contrib import messages
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.formats import date_format
-from django.utils.translation import gettext as _
+from django.utils.translation import get_language, gettext as _
 
 from .forms import LeadForm, back_url
-from .models import Service, Project, Client, GalleryImage, Review, News
-from .notifications import send_to_telegram
+from .models import Service, Project, Client, GalleryImage, Review, News, Lead
+from .notifications import lead_message, send_to_telegram
 
 # Most tiles a home page section shows: 7 to 9 tiles take the same 3 bento rows (6 on mobile), a 10th would start a new one.
 # A section with more links to its own page, which shows them all.
@@ -160,7 +160,7 @@ def contacts(request):
 
 async def send_email(request):
     """
-    Sends a lead to the admins in Telegram and tells the visitor whether it went through.
+    Saves a lead, sends it to the admins in Telegram and tells the visitor whether it went through.
     Async so the requests to every admin chat run at once instead of one after another.
     """
     # Not @require_POST: Django 4.2 view decorators don't support async views
@@ -180,7 +180,13 @@ async def send_email(request):
         messages.error(request, _("Выберите услугу из списка и отправьте заявку ещё раз."))
         return redirect(back)
 
-    if await send_to_telegram(form.telegram_text(service_name)):
+    # Saved first: the lead is kept even if Telegram is down
+    lead = form.build_lead(service_name, page=back[:500], language=get_language() or "")
+    await lead.asave()
+
+    if await send_to_telegram(lead_message(lead)):
+        # update() skips auto_now fields, so `updated` is set here
+        await Lead.objects.filter(pk=lead.pk).aupdate(is_delivered=True, updated=timezone.now())
         messages.success(request, _("Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время."))
     else:
         messages.error(request, _("Не удалось отправить заявку. Позвоните нам или напишите в Telegram."))

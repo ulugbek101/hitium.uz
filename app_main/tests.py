@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from .checks import lead_delivery_check
-from .models import Client, News, Project, Review, Service
+from .models import Client, Lead, News, Project, Review, Service
 from .notifications import send_to_telegram
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
 from .views import HOME_SECTION_SIZE
@@ -187,27 +187,38 @@ class LeadFormTests(PageTestCase):
         return message.tags
 
     @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=True)
-    def test_lead_sent_and_visitor_stays_on_page(self, send):
+    def test_lead_saved_sent_and_visitor_stays_on_page(self, send):
         response = self.post()
         self.assertRedirects(response, reverse("our_services"), fetch_redirect_response=False)
         self.assertEqual(self.last_message(response), "success")
+
+        lead = Lead.objects.get()
+        self.assertTrue(lead.is_delivered)
+        self.assertEqual(
+            (lead.full_name, lead.service_id, lead.service_name, lead.page, lead.language),
+            ("иван петров", self.service.pk, "Монтаж котельных", reverse("our_services"), "ru"),
+        )
+
         text = send.await_args.args[0]
+        self.assertIn(f"№{lead.pk}", text)
         self.assertIn("Иван Петров", text)
         self.assertIn("Монтаж котельных", text)
         # Visitor input must not turn into Telegram markup
         self.assertIn("&lt;b&gt;Нужен монтаж&lt;/b&gt;", text)
 
     @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=False)
-    def test_failed_delivery_is_shown_to_visitor(self, send):
+    def test_lead_kept_when_delivery_fails(self, send):
         self.assertEqual(self.last_message(self.post()), "error")
+        self.assertFalse(Lead.objects.get().is_delivered)
 
     @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=True)
-    def test_invalid_lead_not_sent(self, send):
+    def test_invalid_lead_neither_saved_nor_sent(self, send):
         for fields in ({"phone_number": ""}, {"address": ""}, {"service_id": "abc"}, {"service_id": 999999},
                        {"full_name": "x" * 101}, {"message": "x" * 2001}):
             with self.subTest(fields):
                 self.assertEqual(self.last_message(self.post(**fields)), "error")
         send.assert_not_awaited()
+        self.assertFalse(Lead.objects.exists())
 
     @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=True)
     def test_never_redirects_to_another_site(self, send):
