@@ -159,6 +159,8 @@
         document.querySelectorAll(".preview-img").forEach(img => {
             img.addEventListener("click", () => {
                 modalImage.src = img.src;
+                // The enlarged photo says what it shows, like the thumbnail it opened from
+                modalImage.alt = img.alt || img.dataset.description || "";
                 modalImageDescription.textContent = img.dataset.description || "";
                 imgModal.classList.remove("hidden");
                 imgModal.classList.add("flex");

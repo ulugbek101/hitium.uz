@@ -18,8 +18,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalCap = document.getElementById("lightboxCaption");
     const closeBtn = document.getElementById("lightboxClose");
 
-    function open(src, caption) {
+    function open(src, caption, alt) {
         modalImg.src = src;
+        // The enlarged photo says what it shows, like the thumbnail it opened from
+        modalImg.alt = alt || caption || "";
         modalCap.textContent = caption || "";
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -34,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     document.querySelectorAll(".js-lightbox").forEach(el => {
-        el.addEventListener("click", () => open(el.dataset.src, el.dataset.caption));
+        el.addEventListener("click", () => open(el.dataset.src, el.dataset.caption, el.querySelector("img")?.alt));
     });
     closeBtn.addEventListener("click", close);
     modal.addEventListener("click", e => { if (e.target === modal) close(); });

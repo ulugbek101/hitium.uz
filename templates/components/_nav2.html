@@ -14,13 +14,14 @@
         <div class="relative" id="langDropdown">
             <button type="button" id="langToggle" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu"
                     class="active:scale-90 h-10 flex items-center py-5 px-6 hover:opacity-90 transition gap-2">
+                {# Decorative: the language name is written right next to the flag #}
                 <span class="text-2xl">
                     {% if request.LANGUAGE_CODE == 'uz' %}
-                        <img src="{% static 'images/uzb.webp' %}" alt="Uzbek" class="w-5"/>
+                        <img src="{% static 'images/uzb.webp' %}" alt="" class="w-5"/>
                     {% elif request.LANGUAGE_CODE == 'en' %}
-                        <img src="{% static 'images/usa.png' %}" alt="English" class="w-5"/>
+                        <img src="{% static 'images/usa.png' %}" alt="" class="w-5"/>
                     {% else %}
-                        <img src="{% static 'images/rus.jpg' %}" alt="Russian" class="w-5"/>
+                        <img src="{% static 'images/rus.jpg' %}" alt="" class="w-5"/>
                     {% endif %}
                 </span>
                 <span>{{ full_language_name }}</span>
