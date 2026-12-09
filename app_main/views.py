@@ -1,13 +1,15 @@
 from django.conf import settings
 from django.contrib import messages
-from django.http import Http404, HttpResponseNotAllowed, HttpResponsePermanentRedirect
+from django.http import Http404, HttpResponseNotAllowed, HttpResponsePermanentRedirect, HttpResponseServerError
 from django.shortcuts import render, redirect
+from django.template import loader
 from django.db.models import Prefetch, prefetch_related_objects
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.formats import date_format
 from django.utils.translation import get_language, gettext as _
 
+from .contacts import CONTACTS
 from .forms import LeadForm, back_url
 from .models import Service, Project, Client, GalleryImage, Review, News, Lead
 from .notifications import lead_message, send_to_telegram
@@ -184,6 +186,17 @@ def contacts(request):
         "services": services,
     }
     return render(request, "app_main/contacts.html", context)
+
+
+def page_not_found(request, exception):
+    """Site-styled 404 with links to the services and the contacts block, so the visitor has somewhere to go."""
+    return render(request, "404.html", {"services": Service.objects.order_by("order")}, status=404)
+
+
+def server_error(request):
+    """500 without the request context or database: whatever broke must not take this page down too."""
+    html = loader.get_template("500.html").render({"contacts": CONTACTS, "LANGUAGE_CODE": get_language()})
+    return HttpResponseServerError(html)
 
 
 async def send_email(request):

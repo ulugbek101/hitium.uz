@@ -82,3 +82,6 @@ if settings.DEBUG:
 urlpatterns += i18n_patterns(
     path('', include('app_main.urls')),
 )
+
+handler404 = "app_main.views.page_not_found"
+handler500 = "app_main.views.server_error"

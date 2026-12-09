@@ -821,3 +821,21 @@ msgstr "Ish bosqichlari"
 
 msgid "Вопросы и ответы"
 msgstr "Savol va javoblar"
+
+msgid "Страница не найдена"
+msgstr "Sahifa topilmadi"
+
+msgid "Такой страницы нет или она переехала. Посмотрите наши услуги или свяжитесь с нами."
+msgstr "Bunday sahifa yo‘q yoki u ko‘chirilgan. Xizmatlarimizni ko‘ring yoki biz bilan bog‘laning."
+
+msgid "На главную"
+msgstr "Bosh sahifa"
+
+msgid "Все услуги"
+msgstr "Barcha xizmatlar"
+
+msgid "Что-то пошло не так"
+msgstr "Nimadir noto‘g‘ri ketdi"
+
+msgid "На сайте произошла ошибка. Обновите страницу через минуту или свяжитесь с нами напрямую."
+msgstr "Saytda xatolik yuz berdi. Bir daqiqadan so‘ng sahifani yangilang yoki biz bilan to‘g‘ridan-to‘g‘ri bog‘laning."

@@ -673,3 +673,21 @@ msgstr "Work stages"
 
 msgid "Вопросы и ответы"
 msgstr "Questions and answers"
+
+msgid "Страница не найдена"
+msgstr "Page not found"
+
+msgid "Такой страницы нет или она переехала. Посмотрите наши услуги или свяжитесь с нами."
+msgstr "This page doesn't exist or has moved. Have a look at our services or get in touch."
+
+msgid "На главную"
+msgstr "Home page"
+
+msgid "Все услуги"
+msgstr "All services"
+
+msgid "Что-то пошло не так"
+msgstr "Something went wrong"
+
+msgid "На сайте произошла ошибка. Обновите страницу через минуту или свяжитесь с нами напрямую."
+msgstr "The site ran into an error. Reload the page in a minute or contact us directly."
