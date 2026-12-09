@@ -643,3 +643,12 @@ msgstr "Email"
 
 msgid "Часы работы"
 msgstr "Working hours"
+
+msgid "Услуги в этом проекте"
+msgstr "Services in this project"
+
+msgid "Опыт"
+msgstr "Experience"
+
+msgid "Наши проекты по этой услуге"
+msgstr "Our projects for this service"

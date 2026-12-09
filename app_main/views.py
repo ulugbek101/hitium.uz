@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.utils import timezone, translation
 from django.utils.formats import date_format
 from django.utils.translation import get_language, gettext as _
@@ -59,7 +59,11 @@ def home_page(request):
 
 def service_detail(request, slug, id):
     services = Service.objects.order_by('order')
-    service = get_object_or_404(Service, Q(slug=slug) | Q(id=id))
+    # The service's projects with their photos come in two queries, however many projects there are
+    service = get_object_or_404(
+        Service.objects.prefetch_related(Prefetch("projects", queryset=latest_projects())),
+        Q(slug=slug) | Q(id=id),
+    )
 
     context = {
         "services": services,
@@ -71,7 +75,7 @@ def service_detail(request, slug, id):
 
 def project_detail(request, slug, id):
     project = get_object_or_404(
-        Project.objects.prefetch_related("project_images"),
+        Project.objects.prefetch_related("project_images", "services"),
         Q(slug=slug) | Q(id=id)
     )
     services = Service.objects.order_by('order')

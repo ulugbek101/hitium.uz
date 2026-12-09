@@ -103,6 +103,22 @@
                 {{ project.description|linebreaksbr }}
             </div>
 
+            {% with project_services=project.services.all %}
+            {% if project_services %}
+            <div class="mt-6">
+                <p class="font-accent text-[10px] lg:text-xs tracking-widest uppercase text-[#a5a5a5]">{% trans 'Услуги в этом проекте' %}</p>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    {% for service in project_services %}
+                    <a href="{% url 'service_detail' slug=service.slug id=service.id %}"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#ff5a00]/40 bg-[#ff5a00]/10 text-xs lg:text-sm font-semibold text-white hover:bg-[#ff5a00]/25 transition">
+                        <span class="material-symbols-outlined text-[#ff5a00]" style="font-size:16px;">engineering</span>{{ service.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endwith %}
+
             <div class="flex flex-wrap gap-3 mt-8">
                 <a href="tel:{{ contacts.phone }}"
                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#ff5a00] font-semibold text-white text-sm hover:bg-[#d94e00] active:scale-95 transition shadow-lg shadow-[#ff5a00]/20">

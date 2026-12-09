@@ -791,3 +791,12 @@ msgstr "Pochta"
 
 msgid "Часы работы"
 msgstr "Ish vaqti"
+
+msgid "Услуги в этом проекте"
+msgstr "Ushbu loyihadagi xizmatlar"
+
+msgid "Опыт"
+msgstr "Tajriba"
+
+msgid "Наши проекты по этой услуге"
+msgstr "Ushbu xizmat bo‘yicha loyihalarimiz"

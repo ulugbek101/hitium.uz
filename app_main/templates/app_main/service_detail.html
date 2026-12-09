@@ -128,6 +128,20 @@
     </div>
 </section>
 
+{% with service_projects=service.projects.all %}
+{% if service_projects %}
+<section class="max-w-5xl mx-auto px-4 lg:px-5 pb-8 lg:pb-12">
+    <span class="font-accent text-[10px] lg:text-xs tracking-widest uppercase text-[#ff5a00]">{% trans 'Опыт' %}</span>
+    <h2 class="font-display text-xl lg:text-2xl font-bold text-white mt-2">{% trans 'Наши проекты по этой услуге' %}</h2>
+    <div class="{% bento_grid %} mt-4">
+        {% for project, span in service_projects|featured_bento %}
+            {% include 'app_main/_project_tile.html' %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endwith %}
+
 <!-- Thin divider -->
 {% if service.service_images.exists %}
 <div class="max-w-5xl mx-auto px-4 lg:px-5">
