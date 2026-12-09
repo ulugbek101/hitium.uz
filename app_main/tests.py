@@ -1,4 +1,5 @@
 import asyncio
+import html
 import importlib
 import json
 import os
@@ -11,6 +12,7 @@ import httpx
 from asgiref.sync import async_to_sync
 from django.apps import apps as django_apps
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.contrib.messages import get_messages
 from django.db import connection
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
@@ -24,7 +26,7 @@ from .checks import analytics_format_check, lead_delivery_check
 from .leads_bot import (
     MESSAGE_PREVIEW, PAGE_SIZE, SEPARATOR, IsAdmin, format_lead, format_page, get_page, page_keyboard,
 )
-from .models import Client, Lead, News, Project, ProjectImage, Review, Service, ServiceFAQ
+from .models import Client, Lead, License, News, Project, ProjectImage, Review, Service, ServiceFAQ
 from .notifications import send_to_telegram
 from .text import excerpt
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
@@ -655,6 +657,54 @@ class ApprovedSearchTextTests(PageTestCase):
         self.assertEqual(service.seo_title, service.seo_title_ru)
         self.assertEqual(service.seo_title_en, "Turnkey Boiler Room Installation in Tashkent | HITIUM")
         self.assertTrue(140 <= len(service.meta_description_uz) <= 160)
+
+
+COMPANY = {
+    "legal_name": "ООО «HITIUM ENGINEERING»", "inn": "301234567", "legal_address": "г. Ташкент, ул. Тестовая, 1",
+    "bank_name": "Тест Банк", "bank_mfo": "00123", "bank_account": "20208000900123456001",
+    "address_landmark": {"ru": "напротив рынка", "uz": "bozor qarshisida", "en": ""},
+}
+EMPTY_COMPANY = {key: ({"ru": "", "uz": "", "en": ""} if key == "address_landmark" else "") for key in COMPANY}
+
+
+class RequisitesTests(PageTestCase):
+    @override_settings(COMPANY=EMPTY_COMPANY)
+    def test_nothing_shown_while_empty(self):
+        contacts = self.client.get(reverse("contacts")).content.decode()
+        self.assertNotIn('id="requisites"', contacts)
+        self.assertNotIn("Ориентир", contacts)
+        self.assertNotIn("ИНН", contacts)
+        self.assertNotIn("legalName", contacts)
+
+    @override_settings(COMPANY=COMPANY)
+    def test_shown_on_contacts_footer_and_markup(self):
+        contacts = self.client.get(reverse("contacts")).content.decode()
+        for text in ("Реквизиты", "ООО «HITIUM ENGINEERING»", "301234567", "20208000900123456001", "00123",
+                     "Ориентир: напротив рынка"):
+            self.assertIn(text, html.unescape(contacts))
+        business = next(doc for doc in map(json.loads, LD_JSON.findall(contacts)) if doc.get("@type") == "LocalBusiness")
+        self.assertEqual((business["legalName"], business["taxID"]), ("ООО «HITIUM ENGINEERING»", "301234567"))
+
+        footer = html.unescape(self.client.get(reverse("news")).content.decode())
+        self.assertIn("ООО «HITIUM ENGINEERING» · ИНН 301234567", footer)
+
+    @override_settings(COMPANY=COMPANY)
+    def test_landmark_in_page_language_with_russian_fallback(self):
+        with translation.override("uz"):
+            self.assertIn("bozor qarshisida", self.client.get(reverse("contacts")).content.decode())
+        with translation.override("en"):
+            self.assertIn("напротив рынка", self.client.get(reverse("contacts")).content.decode())
+
+    @override_settings(COMPANY=EMPTY_COMPANY)
+    def test_licenses_listed_as_pdfs(self):
+        License.objects.create(title_ru="Лицензия на монтаж котлов", file="licenses/boilers.pdf")
+        contacts = self.client.get(reverse("contacts")).content.decode()
+        self.assertIn("Лицензии и разрешения", contacts)
+        self.assertIn('href="/media/licenses/boilers.pdf"', contacts)
+
+    def test_only_pdf_accepted(self):
+        with self.assertRaises(ValidationError):
+            License(title_ru="Скан", title="Скан", file="licenses/scan.jpg").full_clean()
 
 
 class ErrorPageTests(PageTestCase):
