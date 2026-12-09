@@ -464,8 +464,8 @@ class QueryCountTests(PageTestCase):
             reverse("service_detail", kwargs={"slug": self.service.slug, "id": self.service.id}): 6,
             # project, photos, services, services for the form
             reverse("project_detail", kwargs={"slug": self.project.slug, "id": self.project.id}): 4,
-            # news, media, services for the form
-            reverse("news_detail", kwargs={"slug": self.news.slug, "id": self.news.id}): 3,
+            # news, media, related services, services for the form
+            reverse("news_detail", kwargs={"slug": self.news.slug, "id": self.news.id}): 4,
         }
         for url, count in pages.items():
             with self.subTest(url), self.assertNumQueries(count):
@@ -739,6 +739,40 @@ class ReviewTextTests(PageTestCase):
         for i in range(5):
             Review.objects.create(fullname=f"B{i}", video=f"videos/b{i}.mp4", project=project)
         self.assertEqual(queries(), few)
+
+
+class ArticleTests(PageTestCase):
+    def setUp(self):
+        super().setUp()
+        self.service = create_services(1)[0]
+        self.article = News.objects.create(
+            title_ru="Как выбрать чиллер", slug_ru="kak-vybrat-chiller", slug="kak-vybrat-chiller", description="Text",
+            published_date=date(2026, 12, 1), kind=News.ARTICLE, author="Иван Иванов, главный инженер",
+        )
+        self.article.services.add(self.service)
+
+    def markup(self, news):
+        page = self.client.get(reverse("news_detail", kwargs={"slug": news.slug, "id": news.id})).content.decode()
+        return page, next(doc for doc in map(json.loads, LD_JSON.findall(page)) if "Article" in doc["@type"])
+
+    def test_article_has_author_type_and_related_service(self):
+        page, markup = self.markup(self.article)
+        self.assertEqual(markup["@type"], "Article")
+        self.assertEqual(markup["author"], {"@type": "Person", "name": "Иван Иванов, главный инженер"})
+        self.assertIn("Связанные услуги", page)
+        self.assertIn(reverse("service_detail", kwargs={"slug": self.service.slug, "id": self.service.id}), page)
+
+    def test_news_keeps_news_markup_with_the_company_as_author(self):
+        news = create_news(1)[0]
+        page, markup = self.markup(news)
+        self.assertEqual(markup["@type"], "NewsArticle")
+        self.assertEqual(markup["author"]["name"], "HITIUM")
+        self.assertNotIn("Связанные услуги", page)
+
+    def test_article_in_sitemap_in_every_language(self):
+        content = self.client.get("/sitemap.xml").content.decode()
+        url = next(url for url in re.findall(r"<url>(.*?)</url>", content, re.S) if "kak-vybrat-chiller" in url)
+        self.assertEqual(set(re.findall(r'hreflang="([^"]+)"', url)), {"ru", "uz", "en", "x-default"})
 
 
 class ErrorPageTests(PageTestCase):
