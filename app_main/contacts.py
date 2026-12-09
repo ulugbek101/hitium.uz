@@ -2,7 +2,7 @@
 import json
 
 from django.conf import settings
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import get_language, gettext_lazy as _
 
 _lat, _lon = settings.CONTACTS["latitude"], settings.CONTACTS["longitude"]
 # Map around the office: about 1.5 km each way
@@ -27,8 +27,21 @@ CONTACTS = {
 _SCRIPT_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"}
 
 
+def company_details():
+    """settings.COMPANY for the current language, read per request (so tests can override it)."""
+    company = settings.COMPANY
+    landmarks = company.get("address_landmark") or {}
+    return {
+        **{key: value for key, value in company.items() if key != "address_landmark"},
+        "address_landmark": landmarks.get((get_language() or "ru")[:2]) or landmarks.get("ru", ""),
+        "has_requisites": any(company.get(key) for key in ("legal_name", "inn", "legal_address", "bank_account")),
+    }
+
+
 def business_structured_data():
     """schema.org LocalBusiness of the company in the current language."""
+    company = settings.COMPANY
+    legal = {key: value for key, value in (("legalName", company["legal_name"]), ("taxID", company["inn"])) if value}
     return {
         "@type": "LocalBusiness",
         # One id for the company everywhere, so other markup (Service.provider) can point at it
@@ -52,6 +65,7 @@ def business_structured_data():
             "closes": CONTACTS["closes"],
         }],
         "sameAs": [CONTACTS["telegram"], CONTACTS["instagram"]],
+        **legal,
     }
 
 

@@ -37,6 +37,19 @@ GA_MEASUREMENT_ID = analytics_env("GA_MEASUREMENT_ID")
 GOOGLE_SITE_VERIFICATION = analytics_env("GOOGLE_SITE_VERIFICATION")
 YANDEX_VERIFICATION = analytics_env("YANDEX_VERIFICATION")
 
+# Company requisites for the contacts page, the footer and the structured data (audit item 06).
+# TODO(owner): fill in. Each value is shown only when set, so nothing appears on the site while it's empty.
+COMPANY = {
+    "legal_name": "",      # full legal entity name, e.g. ООО «...»
+    "inn": "",             # ИНН, tax ID
+    "legal_address": "",   # юридический адрес
+    "bank_name": "",
+    "bank_mfo": "",        # МФО, bank code
+    "bank_account": "",    # расчётный счёт
+    # A landmark next to the office address, per site language
+    "address_landmark": {"ru": "", "uz": "", "en": ""},
+}
+
 # Company contacts: the one place for the site pages and the structured data.
 # The address and working days are translated in app_main/context_processors.py.
 CONTACTS = {
