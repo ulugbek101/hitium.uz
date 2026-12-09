@@ -770,3 +770,24 @@ msgstr "Rahmat! Arizangiz yuborildi, tez orada siz bilan bog‘lanamiz."
 
 msgid "Не удалось отправить заявку. Позвоните нам или напишите в Telegram."
 msgstr "Arizani yuborib bo‘lmadi. Bizga qo‘ng‘iroq qiling yoki Telegram orqali yozing."
+
+msgid "Ташкент"
+msgstr "Toshkent"
+
+msgid "Яшнабадский район"
+msgstr "Yashnobod tumani"
+
+msgid "ул. Оханграбо, 1"
+msgstr "Ohangrabo ko‘chasi, 1"
+
+msgid "Пн–Сб"
+msgstr "Du–Sha"
+
+msgid "Телефон"
+msgstr "Telefon"
+
+msgid "Почта"
+msgstr "Pochta"
+
+msgid "Часы работы"
+msgstr "Ish vaqti"

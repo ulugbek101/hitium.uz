@@ -622,3 +622,24 @@ msgstr "Thank you! Your request has been sent, we will contact you shortly."
 
 msgid "Не удалось отправить заявку. Позвоните нам или напишите в Telegram."
 msgstr "We could not send your request. Please call us or message us on Telegram."
+
+msgid "Ташкент"
+msgstr "Tashkent"
+
+msgid "Яшнабадский район"
+msgstr "Yashnabad district"
+
+msgid "ул. Оханграбо, 1"
+msgstr "1 Okhangrabo St."
+
+msgid "Пн–Сб"
+msgstr "Mon–Sat"
+
+msgid "Телефон"
+msgstr "Phone"
+
+msgid "Почта"
+msgstr "Email"
+
+msgid "Часы работы"
+msgstr "Working hours"

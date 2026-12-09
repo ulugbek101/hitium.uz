@@ -1,0 +1,10 @@
+{% load i18n %}
+<footer class="py-4 lg:py-5 bg-white/5 text-[#a5a5a5] mt-6 lg:mt-12">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm font-accent">
+        <a href="https://t.me/thedevu101" target="_blank" rel="noopener noreferrer"
+           class="hover:text-[#ff5a00] transition text-center sm:text-left">
+            {% trans 'Сайт разработан' %} <span class="text-white font-semibold">Ulug'bek Umaraliyev</span>
+        </a>
+        <span class="text-center sm:text-right">© {% now "Y" %} HITIUM. {% trans 'Все права защищены.' %}</span>
+    </div>
+</footer>

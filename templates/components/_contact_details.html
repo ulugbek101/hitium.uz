@@ -1,0 +1,40 @@
+{% load i18n %}
+{# Contact details as plain text, so they can be read and copied on a computer too, not only tapped on a phone #}
+<address class="not-italic grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+    <a href="tel:{{ contacts.phone }}" class="flex items-center gap-3 rounded-lg bg-white/5 hover:bg-white/10 px-4 py-3 transition">
+        <span class="material-symbols-outlined text-[#ff5a00]" style="font-size:22px;">call</span>
+        <span>
+            <span class="block text-[#a5a5a5] text-xs">{% trans 'Телефон' %}</span>
+            <span class="font-semibold text-white whitespace-nowrap">{{ contacts.phone_display }}</span>
+        </span>
+    </a>
+    <a href="mailto:{{ contacts.email }}" class="flex items-center gap-3 rounded-lg bg-white/5 hover:bg-white/10 px-4 py-3 transition">
+        <span class="material-symbols-outlined text-[#ff5a00]" style="font-size:22px;">mail</span>
+        <span>
+            <span class="block text-[#a5a5a5] text-xs">{% trans 'Почта' %}</span>
+            <span class="font-semibold text-white">{{ contacts.email }}</span>
+        </span>
+    </a>
+    <a href="{{ contacts.map_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-lg bg-white/5 hover:bg-white/10 px-4 py-3 transition">
+        <span class="material-symbols-outlined text-[#ff5a00]" style="font-size:22px;">location_on</span>
+        <span>
+            <span class="block text-[#a5a5a5] text-xs">{% trans 'Адрес' %}</span>
+            <span class="font-semibold text-white">{{ contacts.city }}, {{ contacts.district }}, {{ contacts.street }}</span>
+        </span>
+    </a>
+    <div class="flex items-center gap-3 rounded-lg bg-white/5 px-4 py-3">
+        <span class="material-symbols-outlined text-[#ff5a00]" style="font-size:22px;">schedule</span>
+        <span>
+            <span class="block text-[#a5a5a5] text-xs">{% trans 'Часы работы' %}</span>
+            <span class="font-semibold text-white">{{ contacts.work_days_display }}, {{ contacts.opens }}–{{ contacts.closes }}</span>
+        </span>
+    </div>
+    <a href="{{ contacts.telegram }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-lg bg-white/5 hover:bg-white/10 px-4 py-3 transition">
+        <span class="material-icons text-[#ff5a00]" style="font-size:22px;">send</span>
+        <span class="font-semibold text-white">Telegram</span>
+    </a>
+    <a href="{{ contacts.instagram }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-lg bg-white/5 hover:bg-white/10 px-4 py-3 transition">
+        <span class="material-icons text-[#ff5a00]" style="font-size:22px;">photo_camera</span>
+        <span class="font-semibold text-white">Instagram</span>
+    </a>
+</address>
