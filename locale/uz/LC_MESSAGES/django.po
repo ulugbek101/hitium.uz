@@ -623,8 +623,8 @@ msgid "Свяжитесь с нами — мы подготовим коммер
 msgstr "Biz bilan bog‘laning — biz sizga tijorat taklifi tayyorlaymiz"
 
 #: app_main/templates/app_main/our_services.html:10
-msgid "Полный список инженерных услуг компании HITIUM в Узбекистане: вентиляция, водоснабжение, котельное оборудование, холодильные системы, монтаж промышленного оборудования."
-msgstr "O‘zbekistondagi HITIUM kompaniyasining muhandislik xizmatlari to‘liq ro‘yxati: ventilyatsiya, suv ta’minoti, qozonxona uskunalari, sovutish tizimlari, sanoat uskunalarini montaj qilish."
+msgid "Услуги HITIUM в Ташкенте: монтаж и изготовление промышленного оборудования, котельные, вентиляция, водоснабжение и холодоснабжение. Оставьте заявку."
+msgstr "HITIUM xizmatlari Toshkentda: sanoat uskunalarini montaj qilish va tayyorlash, qozonxonalar, shamollatish, suv va sovuq ta’minoti. Ariza qoldiring."
 
 #: app_main/templates/app_main/our_services.html:25
 msgid "Услуги пока не добавлены"

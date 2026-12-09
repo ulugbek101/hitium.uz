@@ -490,8 +490,8 @@ msgstr "Interested in this service?"
 msgid "Свяжитесь с нами — мы подготовим коммерческое предложение"
 msgstr "Contact us — we will prepare a commercial proposal for you"
 
-msgid "Полный список инженерных услуг компании HITIUM в Узбекистане: вентиляция, водоснабжение, котельное оборудование, холодильные системы, монтаж промышленного оборудования."
-msgstr "Full list of HITIUM engineering services in Uzbekistan: ventilation, water supply, boiler equipment, refrigeration systems, industrial equipment installation."
+msgid "Услуги HITIUM в Ташкенте: монтаж и изготовление промышленного оборудования, котельные, вентиляция, водоснабжение и холодоснабжение. Оставьте заявку."
+msgstr "HITIUM services in Tashkent: industrial equipment installation and manufacturing, boiler rooms, ventilation, water supply and cooling. Send a request."
 
 msgid "Услуги пока не добавлены"
 msgstr "No services have been added yet"
