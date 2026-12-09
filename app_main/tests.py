@@ -707,6 +707,40 @@ class RequisitesTests(PageTestCase):
             License(title_ru="Скан", title="Скан", file="licenses/scan.jpg").full_clean()
 
 
+class ReviewTextTests(PageTestCase):
+    def test_review_text_author_and_project_shown(self):
+        project = create_projects(1)[0]
+        Review.objects.create(
+            fullname="АО Tenge Bank", video="videos/tenge.mp4", author_name="Иван Иванов",
+            author_position_ru="Главный инженер", summary_ru="Котельную сдали в срок.", project=project,
+        )
+        page = html.unescape(self.client.get(reverse("reviews")).content.decode())
+        for text in ("АО Tenge Bank", "Иван Иванов, Главный инженер", "Котельную сдали в срок.",
+                     reverse("project_detail", kwargs={"slug": project.slug, "id": project.id})):
+            self.assertIn(text, page)
+        home = html.unescape(self.client.get(reverse("home_page")).content.decode())
+        self.assertIn("Иван Иванов · Главный инженер", home)
+
+    def test_empty_text_fields_left_out(self):
+        Review.objects.create(fullname="ООО Family Group", video="videos/family.mp4")
+        page = self.client.get(reverse("reviews")).content.decode()
+        self.assertNotIn("<blockquote", page)
+        self.assertNotIn("Проект:", page)
+
+    def test_reviews_page_queries_do_not_grow_with_reviews(self):
+        def queries():
+            with CaptureQueriesContext(connection) as context:
+                self.client.get(reverse("reviews"))
+            return len(context)
+
+        project = create_projects(1)[0]
+        Review.objects.create(fullname="A", video="videos/a.mp4", project=project)
+        few = queries()
+        for i in range(5):
+            Review.objects.create(fullname=f"B{i}", video=f"videos/b{i}.mp4", project=project)
+        self.assertEqual(queries(), few)
+
+
 class ErrorPageTests(PageTestCase):
     def test_404_is_site_styled_with_services_and_contacts(self):
         service = create_services(1)[0]
