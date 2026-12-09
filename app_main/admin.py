@@ -75,6 +75,9 @@ class ProjectImageInline(TabularInline):
 @admin.register(Project)
 class ProjectAdmin(ModelAdmin):
     inlines = [ProjectImageInline]
+    list_display = ("name", "finished_date")
+    list_filter = ("services",)
+    filter_horizontal = ("services",)
     prepopulated_fields = {
         'name': ['name_ru'],
         'slug': ['name_ru'],
