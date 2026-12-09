@@ -1,13 +1,15 @@
-import requests
-
 from django.conf import settings
+from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
-from django.utils.html import escape
 from django.utils import translation
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
+from .forms import LeadForm, back_url
 from .models import Service, Project, Client, GalleryImage, Review, News
+from .notifications import send_to_telegram
 
 # Most tiles a home page section shows: 7 to 9 tiles take the same 3 bento rows (6 on mobile), a 10th would start a new one.
 # A section with more links to its own page, which shows them all.
@@ -156,45 +158,27 @@ def contacts(request):
     return render(request, "app_main/contacts.html", context)
 
 
-def send_email(request):
-    if request.method != "POST":
-        return redirect("contacts")
+@require_POST
+async def send_email(request):
+    """
+    Sends a lead to the admins in Telegram and tells the visitor whether it went through.
+    Async so the requests to every admin chat run at once instead of one after another.
+    """
+    back = back_url(request)
+    form = LeadForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, _("Проверьте имя, телефон и адрес и отправьте заявку ещё раз."))
+        return redirect(back)
 
-    full_name = request.POST.get('full_name', '').strip()
-    phone_number = request.POST.get('phone_number', '').strip()
-    address = request.POST.get('address', '').strip()
-    service_id = request.POST.get('service_id', '').strip()
-    message = request.POST.get('message', '').strip()
-
-    if not full_name or not phone_number or not service_id:
-        return redirect("contacts")
-
-    try:
-        service_obj = Service.objects.get(id=int(service_id))
-    except (Service.DoesNotExist, ValueError, TypeError):
-        return redirect("contacts")
-
-    token = settings.TELEGRAM_BOT_TOKEN
-    chat_ids = [710661311, 110387856, 412135367]
-
-    text = (
-        f"<b>НОВЫЙ ЗАКАЗ | Hitium.uz</b>\n\n"
-        f"ФИО: <b>{escape(full_name.title())}</b>\n"
-        f"Номер телефона: <b><code>{escape(phone_number)}</code></b>\n"
-        f"Сообщение: <i>{escape(message)}</i>\n\n"
-        f"Адрес: <b>{escape(address)}</b>\n"
-        f"Тип услуги: <b>{escape(service_obj.name_ru or service_obj.name)}</b>"
+    service_name = await (
+        Service.objects.filter(pk=form.cleaned_data["service_id"]).values_list("name_ru", flat=True).afirst()
     )
+    if service_name is None:
+        messages.error(request, _("Выберите услугу из списка и отправьте заявку ещё раз."))
+        return redirect(back)
 
-    api_url = f"https://api.telegram.org/bot{token}/sendMessage"
-    for chat_id in chat_ids:
-        try:
-            requests.post(
-                api_url,
-                json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
-                timeout=5,
-            )
-        except requests.RequestException:
-            pass
-
-    return redirect("contacts")
+    if await send_to_telegram(form.telegram_text(service_name)):
+        messages.success(request, _("Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время."))
+    else:
+        messages.error(request, _("Не удалось отправить заявку. Позвоните нам или напишите в Telegram."))
+    return redirect(back)
