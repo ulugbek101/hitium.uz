@@ -61,7 +61,7 @@ def service_detail(request, slug, id):
     services = Service.objects.order_by('order')
     # The service's projects with their photos come in two queries, however many projects there are
     service = get_object_or_404(
-        Service.objects.prefetch_related(Prefetch("projects", queryset=latest_projects())),
+        Service.objects.prefetch_related(Prefetch("projects", queryset=latest_projects()), "faqs"),
         Q(slug=slug) | Q(id=id),
     )
 

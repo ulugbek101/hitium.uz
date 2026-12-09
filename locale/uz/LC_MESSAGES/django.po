@@ -800,3 +800,24 @@ msgstr "Tajriba"
 
 msgid "Наши проекты по этой услуге"
 msgstr "Ushbu xizmat bo‘yicha loyihalarimiz"
+
+msgid "Сроки"
+msgstr "Muddatlar"
+
+msgid "Стоимость"
+msgstr "Narxi"
+
+msgid "С чем работаем"
+msgstr "Nima bilan ishlaymiz"
+
+msgid "Оборудование и бренды"
+msgstr "Uskunalar va brendlar"
+
+msgid "Как мы работаем"
+msgstr "Qanday ishlaymiz"
+
+msgid "Этапы работ"
+msgstr "Ish bosqichlari"
+
+msgid "Вопросы и ответы"
+msgstr "Savol va javoblar"

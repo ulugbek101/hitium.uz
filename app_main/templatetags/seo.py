@@ -18,6 +18,19 @@ def business_ld(root=False):
         data = {"@context": "https://schema.org", **data}
     return mark_safe(to_script_json(data))
 
+
+@register.simple_tag
+def faq_ld(faqs):
+    """schema.org FAQPage JSON of the questions in the current language."""
+    return mark_safe(to_script_json({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": str(faq.question), "acceptedAnswer": {"@type": "Answer", "text": str(faq.answer)}}
+            for faq in faqs
+        ],
+    }))
+
 WORD = re.compile(r"\w[\w'ʻ’-]*\w|\w")
 STOP_WORDS = {"для", "при", "или", "как", "the", "and", "for", "with", "from", "uchun", "bilan", "hamda"}
 

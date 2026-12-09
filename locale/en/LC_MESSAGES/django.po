@@ -652,3 +652,24 @@ msgstr "Experience"
 
 msgid "Наши проекты по этой услуге"
 msgstr "Our projects for this service"
+
+msgid "Сроки"
+msgstr "Timeline"
+
+msgid "Стоимость"
+msgstr "Price"
+
+msgid "С чем работаем"
+msgstr "What we work with"
+
+msgid "Оборудование и бренды"
+msgstr "Equipment and brands"
+
+msgid "Как мы работаем"
+msgstr "How we work"
+
+msgid "Этапы работ"
+msgstr "Work stages"
+
+msgid "Вопросы и ответы"
+msgstr "Questions and answers"
