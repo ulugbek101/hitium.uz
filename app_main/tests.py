@@ -26,6 +26,7 @@ from .leads_bot import (
 )
 from .models import Client, Lead, News, Project, ProjectImage, Review, Service, ServiceFAQ
 from .notifications import send_to_telegram
+from .templatetags.seo import excerpt
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
 from .views import HOME_SECTION_SIZE, server_error
 
@@ -564,6 +565,37 @@ class AnalyticsTests(PageTestCase):
             with self.subTest(delivered=delivered), mock.patch(SEND, new_callable=mock.AsyncMock, return_value=delivered):
                 response = self.client.post(reverse("send_email"), data, follow=True)
                 (self.assertContains if delivered else self.assertNotContains)(response, 'data-goal="lead_sent"')
+
+
+class MarkupTests(PageTestCase):
+    def test_every_image_has_alt(self):
+        service = create_services(1)[0]
+        project = create_projects(1)[0]
+        ProjectImage.objects.create(project=project, image="project-photos/p.jpg")
+        urls = [reverse(name) for name in ("home_page", "our_services", "projects", "news", "reviews", "contacts")] + [
+            reverse("service_detail", kwargs={"slug": service.slug, "id": service.id}),
+            reverse("project_detail", kwargs={"slug": project.slug, "id": project.id}),
+        ]
+        for url in urls:
+            with self.subTest(url):
+                images = re.findall(r"<img\b[^>]*>", self.client.get(url).content.decode())
+                self.assertEqual([img for img in images if not re.search(r"\salt=", img)], [])
+
+    def test_service_markup(self):
+        service = create_services(1)[0]
+        url = reverse("service_detail", kwargs={"slug": service.slug, "id": service.id})
+        documents = [json.loads(block) for block in LD_JSON.findall(self.client.get(url).content.decode())]
+        markup = next(doc for doc in documents if doc["@type"] == "Service")
+        self.assertEqual(markup["url"], f"https://hitium.uz{url}")
+        self.assertEqual(markup["serviceType"], service.name)
+        self.assertEqual(markup["provider"]["@id"], "https://hitium.uz/#organization")
+        self.assertEqual([area["@type"] for area in markup["areaServed"]], ["City", "Country"])
+
+    def test_excerpt_cuts_at_a_word_without_ellipsis(self):
+        self.assertEqual(excerpt("Монтаж котельных под ключ в Ташкенте", 20), "Монтаж котельных под")
+        self.assertEqual(excerpt("Коротко", 20), "Коротко")
+        self.assertEqual(excerpt("Слово, ещё слово", 7), "Слово")
+        self.assertEqual(excerpt(None, 10), "")
 
 
 class ErrorPageTests(PageTestCase):
