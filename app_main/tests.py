@@ -1,6 +1,7 @@
 import asyncio
 import importlib
 import json
+import os
 import re
 from datetime import date, datetime, timezone as dt_timezone
 from types import SimpleNamespace
@@ -17,7 +18,9 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
 
-from .checks import lead_delivery_check
+from PROJECT import settings as project_settings
+
+from .checks import analytics_format_check, lead_delivery_check
 from .leads_bot import (
     MESSAGE_PREVIEW, PAGE_SIZE, SEPARATOR, IsAdmin, format_lead, format_page, get_page, page_keyboard,
 )
@@ -559,6 +562,22 @@ class AnalyticsTests(PageTestCase):
             with self.subTest(delivered=delivered), mock.patch(SEND, new_callable=mock.AsyncMock, return_value=delivered):
                 response = self.client.post(reverse("send_email"), data, follow=True)
                 (self.assertContains if delivered else self.assertNotContains)(response, 'data-goal="lead_sent"')
+
+
+class AnalyticsSettingsTests(SimpleTestCase):
+    def test_empty_or_malformed_values_are_left_out(self):
+        cases = {"": "", "G-ABC123": "G-ABC123", " G-ABC123 ": "G-ABC123", 'G-1"><script>': "", "g-abc123": ""}
+        for raw, expected in cases.items():
+            with self.subTest(raw), mock.patch.dict(os.environ, {"GA_MEASUREMENT_ID": raw}):
+                self.assertEqual(project_settings.analytics_env("GA_MEASUREMENT_ID"), expected)
+
+    def test_check_names_malformed_values_only(self):
+        values = {"YANDEX_METRIKA_ID": "abc", "GA_MEASUREMENT_ID": "", "GOOGLE_SITE_VERIFICATION": "ok_Code-1",
+                  "YANDEX_VERIFICATION": "<bad>"}
+        with mock.patch.dict(os.environ, values):
+            warnings = analytics_format_check(None)
+        self.assertEqual({w.id for w in warnings}, {"app_main.W002"})
+        self.assertEqual(sorted(w.msg.split()[0] for w in warnings), ["YANDEX_METRIKA_ID", "YANDEX_VERIFICATION"])
 
 
 class TimeZoneTests(SimpleTestCase):
