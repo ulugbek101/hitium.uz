@@ -7,4 +7,11 @@
         </a>
         <span class="text-center sm:text-right">© {% now "Y" %} HITIUM. {% trans 'Все права защищены.' %}</span>
     </div>
+    {% if company.legal_name or company.inn %}
+    <p class="max-w-5xl mx-auto px-4 mt-2 text-xs text-center sm:text-right">
+        <a href="{% url 'contacts' %}#requisites" class="hover:text-[#ff5a00] transition">
+            {{ company.legal_name }}{% if company.legal_name and company.inn %} · {% endif %}{% if company.inn %}{% trans 'ИНН' %} {{ company.inn }}{% endif %}
+        </a>
+    </p>
+    {% endif %}
 </footer>

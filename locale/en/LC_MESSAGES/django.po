@@ -704,3 +704,30 @@ msgstr "Industrial Equipment and Engineering Systems Installation in Tashkent"
 
 msgid "Монтаж и изготовление промышленного оборудования, котельных, вентиляции и холодоснабжения в Ташкенте. Проекты для Coca-Cola и Tetra Pak. Оставьте заявку."
 msgstr "Installation and manufacturing of industrial equipment, boiler rooms, ventilation and cooling in Tashkent. Projects for Coca-Cola and Tetra Pak. Send a request."
+
+msgid "Ориентир"
+msgstr "Landmark"
+
+msgid "Реквизиты"
+msgstr "Company details"
+
+msgid "Юридическое название"
+msgstr "Legal name"
+
+msgid "ИНН"
+msgstr "TIN"
+
+msgid "Юридический адрес"
+msgstr "Legal address"
+
+msgid "Банк"
+msgstr "Bank"
+
+msgid "МФО"
+msgstr "Bank code (MFO)"
+
+msgid "Расчётный счёт"
+msgstr "Bank account"
+
+msgid "Лицензии и разрешения"
+msgstr "Licences and permits"

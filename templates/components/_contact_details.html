@@ -20,6 +20,7 @@
         <span>
             <span class="block text-[#a5a5a5] text-xs">{% trans 'Адрес' %}</span>
             <span class="font-semibold text-white">{{ contacts.city }}, {{ contacts.district }}, {{ contacts.street }}</span>
+            {% if company.address_landmark %}<span class="block text-[#a5a5a5] text-xs mt-0.5">{% trans 'Ориентир' %}: {{ company.address_landmark }}</span>{% endif %}
         </span>
     </a>
     <div class="flex items-center gap-3 rounded-lg bg-white/5 px-4 py-3">

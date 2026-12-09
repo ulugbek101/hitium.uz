@@ -11,7 +11,7 @@ from django.utils.translation import get_language, gettext as _
 
 from .contacts import CONTACTS
 from .forms import LeadForm, back_url
-from .models import Service, Project, Client, GalleryImage, Review, News, Lead
+from .models import Service, Project, Client, GalleryImage, Review, News, Lead, License
 from .notifications import lead_message, send_to_telegram
 
 # Most tiles a home page section shows: 7 to 9 tiles take the same 3 bento rows (6 on mobile), a 10th would start a new one.
@@ -184,6 +184,7 @@ def contacts(request):
 
     context = {
         "services": services,
+        "licenses": License.objects.all(),
     }
     return render(request, "app_main/contacts.html", context)
 

@@ -1,0 +1,39 @@
+{% load i18n %}
+{% comment %}
+Company requisites and licences (audit item 06), on the contacts page only.
+Each line shows only when its value is set in settings.COMPANY; licences come from the admin.
+{% endcomment %}
+{% if company.has_requisites or licenses %}
+<div id="requisites" class="mt-10 lg:mt-14 grid grid-cols-1 {% if company.has_requisites and licenses %}lg:grid-cols-2{% endif %} gap-6 lg:gap-10">
+    {% if company.has_requisites %}
+    <div>
+        <h2 class="font-display text-xl lg:text-2xl font-bold text-white mb-4">{% trans 'Реквизиты' %}</h2>
+        <dl class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm rounded-xl bg-white/5 p-4 lg:p-5">
+            {% if company.legal_name %}<dt class="text-[#a5a5a5]">{% trans 'Юридическое название' %}</dt><dd class="text-white font-semibold">{{ company.legal_name }}</dd>{% endif %}
+            {% if company.inn %}<dt class="text-[#a5a5a5]">{% trans 'ИНН' %}</dt><dd class="text-white font-semibold">{{ company.inn }}</dd>{% endif %}
+            {% if company.legal_address %}<dt class="text-[#a5a5a5]">{% trans 'Юридический адрес' %}</dt><dd class="text-white">{{ company.legal_address }}</dd>{% endif %}
+            {% if company.bank_name %}<dt class="text-[#a5a5a5]">{% trans 'Банк' %}</dt><dd class="text-white">{{ company.bank_name }}</dd>{% endif %}
+            {% if company.bank_mfo %}<dt class="text-[#a5a5a5]">{% trans 'МФО' %}</dt><dd class="text-white">{{ company.bank_mfo }}</dd>{% endif %}
+            {% if company.bank_account %}<dt class="text-[#a5a5a5]">{% trans 'Расчётный счёт' %}</dt><dd class="text-white">{{ company.bank_account }}</dd>{% endif %}
+        </dl>
+    </div>
+    {% endif %}
+    {% if licenses %}
+    <div>
+        <h2 class="font-display text-xl lg:text-2xl font-bold text-white mb-4">{% trans 'Лицензии и разрешения' %}</h2>
+        <ul class="flex flex-col gap-2">
+            {% for license in licenses %}
+            <li>
+                <a href="{{ license.file.url }}" target="_blank" rel="noopener"
+                   class="flex items-center gap-3 rounded-lg bg-white/5 hover:bg-white/10 px-4 py-3 text-sm text-white transition">
+                    <span class="material-symbols-outlined text-[#ff5a00]" style="font-size:22px;">picture_as_pdf</span>
+                    <span class="flex-1">{{ license.title }}</span>
+                    <span class="text-[#a5a5a5] text-xs">PDF</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endif %}

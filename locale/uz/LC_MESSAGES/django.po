@@ -852,3 +852,30 @@ msgstr "Toshkentda sanoat uskunalari va muhandislik tizimlari montaji"
 
 msgid "Монтаж и изготовление промышленного оборудования, котельных, вентиляции и холодоснабжения в Ташкенте. Проекты для Coca-Cola и Tetra Pak. Оставьте заявку."
 msgstr "Toshkentda sanoat uskunalari, qozonxonalar, shamollatish va sovutish tizimlarini montaj qilish. Coca-Cola va Tetra Pak loyihalari. Ariza qoldiring."
+
+msgid "Ориентир"
+msgstr "Mo‘ljal"
+
+msgid "Реквизиты"
+msgstr "Rekvizitlar"
+
+msgid "Юридическое название"
+msgstr "Yuridik nomi"
+
+msgid "ИНН"
+msgstr "STIR"
+
+msgid "Юридический адрес"
+msgstr "Yuridik manzil"
+
+msgid "Банк"
+msgstr "Bank"
+
+msgid "МФО"
+msgstr "MFO"
+
+msgid "Расчётный счёт"
+msgstr "Hisob raqami"
+
+msgid "Лицензии и разрешения"
+msgstr "Litsenziya va ruxsatnomalar"
