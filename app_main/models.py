@@ -17,6 +17,27 @@ class Service(BaseModel):
     header_bg = models.ImageField(null=True, blank=True, verbose_name="Задний фон для шапки")
     description_bg = models.ImageField(null=True, blank=True, verbose_name="Задний фон для описания")
     order = models.IntegerField(default=1, verbose_name="Порядок", help_text="Порядок показа услуги в списке услуг")
+    # Specifics for the service page; an empty one isn't shown
+    duration = models.CharField(
+        max_length=100, blank=True, verbose_name="Сроки", help_text="Например: от 2 недель. Пусто — не показывается",
+    )
+    price = models.CharField(
+        max_length=150, blank=True, verbose_name="Стоимость",
+        help_text="Например: от 15 000 000 сум за объект. Пусто — «рассчитывается в коммерческом предложении»",
+    )
+    equipment = models.TextField(
+        blank=True, verbose_name="Оборудование и бренды", help_text="По одному пункту в строке",
+    )
+    steps = models.TextField(blank=True, verbose_name="Этапы работ", help_text="По одному этапу в строке, по порядку")
+
+    # Translated fields may hold NULL, hence the `or ""`
+    @property
+    def equipment_list(self):
+        return [line.strip() for line in (self.equipment or "").splitlines() if line.strip()]
+
+    @property
+    def steps_list(self):
+        return [line.strip() for line in (self.steps or "").splitlines() if line.strip()]
 
     def __str__(self):
         return self.name
@@ -25,6 +46,21 @@ class Service(BaseModel):
         verbose_name = "Сервис"
         verbose_name_plural = "Сервисы"
         ordering = ['order']
+
+
+class ServiceFAQ(BaseModel):
+    service = models.ForeignKey(to=Service, on_delete=models.CASCADE, related_name="faqs", verbose_name="Услуга")
+    question = models.CharField(max_length=255, verbose_name="Вопрос")
+    answer = models.TextField(verbose_name="Ответ")
+    order = models.PositiveIntegerField(default=1, verbose_name="Порядок")
+
+    def __str__(self):
+        return self.question
+
+    class Meta:
+        verbose_name = "Вопрос и ответ"
+        verbose_name_plural = "Вопросы и ответы"
+        ordering = ["order", "id"]
 
 
 class ServiceImage(BaseModel):
