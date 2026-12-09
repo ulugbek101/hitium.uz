@@ -26,7 +26,10 @@ services:
       redis:
         condition: service_started
 
+  # Started only on request (`docker compose --profile bot up`): a bot token serves one process at a time,
+  # and the prod bot uses the real one, so a local run needs a test bot's token in .env
   leads-bot:
+    profiles: ["bot"]
     build: .
     container_name: hitium-leads-bot
     command: python manage.py leads_bot
