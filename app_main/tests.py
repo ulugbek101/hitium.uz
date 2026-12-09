@@ -1,4 +1,5 @@
 import asyncio
+import importlib
 import json
 import re
 from datetime import date, datetime, timezone as dt_timezone
@@ -7,9 +8,12 @@ from unittest import mock
 
 import httpx
 from asgiref.sync import async_to_sync
+from django.apps import apps as django_apps
 from django.conf import settings
 from django.contrib.messages import get_messages
+from django.db import connection
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
 
@@ -17,7 +21,7 @@ from .checks import lead_delivery_check
 from .leads_bot import (
     MESSAGE_PREVIEW, PAGE_SIZE, SEPARATOR, IsAdmin, format_lead, format_page, get_page, page_keyboard,
 )
-from .models import Client, Lead, News, Project, Review, Service
+from .models import Client, Lead, News, Project, ProjectImage, Review, Service
 from .notifications import send_to_telegram
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
 from .views import HOME_SECTION_SIZE
@@ -317,6 +321,73 @@ class ContactsTests(PageTestCase):
                 self.assertEqual(business["email"], "hitium@mail.ru")
                 self.assertEqual(business["address"]["streetAddress"], "ул. Оханграбо, 1")
                 self.assertIsInstance(business["geo"]["latitude"], float)
+
+
+link_projects_migration = importlib.import_module("app_main.migrations.0008_link_projects_to_services")
+
+
+class ServiceProjectsTests(PageTestCase):
+    def service_url(self, service):
+        return reverse("service_detail", kwargs={"slug": service.slug, "id": service.id})
+
+    def test_service_page_shows_only_its_projects(self):
+        service, other = create_services(2)
+        mine, foreign = create_projects(2)
+        mine.services.add(service)
+        foreign.services.add(other)
+
+        response = self.client.get(self.service_url(service))
+        self.assertContains(response, "Наши проекты по этой услуге")
+        self.assertContains(response, reverse("project_detail", kwargs={"slug": mine.slug, "id": mine.id}))
+        self.assertNotContains(response, reverse("project_detail", kwargs={"slug": foreign.slug, "id": foreign.id}))
+
+    def test_no_block_without_projects(self):
+        self.assertNotContains(self.client.get(self.service_url(create_services(1)[0])), "Наши проекты по этой услуге")
+
+    def test_projects_cost_the_same_queries_however_many(self):
+        few, many = create_services(2)
+        for service, count in ((few, 1), (many, 6)):
+            for project in create_projects(count):
+                project.services.add(service)
+                ProjectImage.objects.create(project=project, image="project-photos/p.jpg")
+
+        def queries(service):
+            with CaptureQueriesContext(connection) as context:
+                self.client.get(self.service_url(service))
+            return len(context)
+
+        self.assertEqual(queries(few), queries(many))
+
+    def test_project_page_links_its_services(self):
+        service = create_services(1)[0]
+        project = create_projects(1)[0]
+        project.services.add(service)
+        response = self.client.get(reverse("project_detail", kwargs={"slug": project.slug, "id": project.id}))
+        self.assertContains(response, "Услуги в этом проекте")
+        self.assertContains(response, f'href="{self.service_url(service)}"')
+
+    def test_live_projects_linked_by_slug_and_missing_ones_skipped(self):
+        services = {
+            slug: Service.objects.create(name_ru=slug, slug_ru=slug, slug=slug, description="Text")
+            for slug in ("montazh-oborudovaniya", "izgotovlenie-oborudovaniya")
+        }
+        projects = {
+            slug: Project.objects.create(name_ru=slug, slug_ru=slug, slug=slug, description="Text", finished_date=date(2025, 1, 1))
+            for slug in ("coca-cola-namangan", "izgotovlenie-i-ustanovka-tankov-dlya-dinay-v-ahangarane")
+        }
+        # Twice: running again must neither fail nor duplicate
+        for _ in range(2):
+            link_projects_migration.link_projects(django_apps, None)
+
+        self.assertEqual(
+            set(services["montazh-oborudovaniya"].projects.values_list("slug_ru", flat=True)),
+            {"coca-cola-namangan", "izgotovlenie-i-ustanovka-tankov-dlya-dinay-v-ahangarane"},
+        )
+        self.assertEqual(
+            list(services["izgotovlenie-oborudovaniya"].projects.values_list("slug_ru", flat=True)),
+            ["izgotovlenie-i-ustanovka-tankov-dlya-dinay-v-ahangarane"],
+        )
+        self.assertEqual(Project.services.through.objects.count(), 3)
 
 
 ANALYTICS = {
