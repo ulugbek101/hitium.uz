@@ -7,6 +7,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import get_language, gettext
 
 from ..contacts import CONTACTS, business_structured_data, to_script_json
+from ..text import META_DESCRIPTION_LENGTH, excerpt
 
 register = template.Library()
 
@@ -20,17 +21,9 @@ def business_ld(root=False):
     return mark_safe(to_script_json(data))
 
 
-def excerpt(text, limit):
-    """The start of the text, at most `limit` characters, cut at a word boundary and without an ellipsis."""
-    text = " ".join(str(text or "").split())
-    if len(text) <= limit:
-        return text
-    cut = text[:limit + 1].rsplit(" ", 1)[0]
-    return cut.rstrip(" ,;:—–-")
-
-
 @register.filter(name="excerpt")
-def excerpt_filter(text, limit):
+def excerpt_filter(text, limit=META_DESCRIPTION_LENGTH):
+    """Meta description fallback: cut at a word, never mid-word and never with "…"."""
     return excerpt(text, int(limit))
 
 
