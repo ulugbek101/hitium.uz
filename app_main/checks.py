@@ -1,5 +1,18 @@
+import os
+import re
+
 from django.conf import settings
 from django.core.checks import Warning, register
+
+
+@register()
+def analytics_format_check(app_configs, **kwargs):
+    """Analytics values of the wrong format are left out of the pages; say which, so they get fixed."""
+    return [
+        Warning(f"{name} in .env has a wrong format and is ignored: the counter or tag is off.", id="app_main.W002")
+        for name, pattern in settings.ANALYTICS_FORMATS.items()
+        if (value := os.environ.get(name, "").strip()) and not re.fullmatch(pattern, value)
+    ]
 
 
 @register()

@@ -17,17 +17,25 @@ TELEGRAM_CHAT_IDS = env.list("ADMINS", subcast=int, default=[])
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=['127.0.0.1', 'localhost'])
 
 # Analytics counters and search engine verification: each one is put on the pages only when set in .env.
-# Formats are checked at startup, so the values go into the page scripts as they are.
-YANDEX_METRIKA_ID = env.int("YANDEX_METRIKA_ID", default=None)
-GA_MEASUREMENT_ID = env.str(
-    "GA_MEASUREMENT_ID", default="", validate=lambda value: re.fullmatch(r"(G-[A-Z0-9]+)?", value) is not None,
-)
-GOOGLE_SITE_VERIFICATION = env.str(
-    "GOOGLE_SITE_VERIFICATION", default="", validate=lambda value: re.fullmatch(r"[\w-]*", value) is not None,
-)
-YANDEX_VERIFICATION = env.str(
-    "YANDEX_VERIFICATION", default="", validate=lambda value: re.fullmatch(r"[\w-]*", value) is not None,
-)
+# A value of the wrong format is left out (and reported by `manage.py check`), so it never reaches the page
+# scripts and a typo in an optional counter can't keep the site from starting.
+ANALYTICS_FORMATS = {
+    "YANDEX_METRIKA_ID": r"\d+",
+    "GA_MEASUREMENT_ID": r"G-[A-Z0-9]+",
+    "GOOGLE_SITE_VERIFICATION": r"[\w-]+",
+    "YANDEX_VERIFICATION": r"[\w-]+",
+}
+
+
+def analytics_env(name):
+    value = env.str(name, default="").strip()
+    return value if re.fullmatch(ANALYTICS_FORMATS[name], value) else ""
+
+
+YANDEX_METRIKA_ID = int(analytics_env("YANDEX_METRIKA_ID") or 0) or None
+GA_MEASUREMENT_ID = analytics_env("GA_MEASUREMENT_ID")
+GOOGLE_SITE_VERIFICATION = analytics_env("GOOGLE_SITE_VERIFICATION")
+YANDEX_VERIFICATION = analytics_env("YANDEX_VERIFICATION")
 
 # Company contacts: the one place for the site pages and the structured data.
 # The address and working days are translated in app_main/context_processors.py.
