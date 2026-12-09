@@ -24,5 +24,11 @@ def global_variables(request):
         # The server clock runs in UTC: the year is taken in TIME_ZONE (Asia/Tashkent)
         "current_year": timezone.localdate().year,
         "contacts": CONTACTS,
+        "analytics": {
+            "metrika_id": settings.YANDEX_METRIKA_ID,
+            "ga_id": settings.GA_MEASUREMENT_ID,
+            "google_verification": settings.GOOGLE_SITE_VERIFICATION,
+            "yandex_verification": settings.YANDEX_VERIFICATION,
+        },
     }
     return context

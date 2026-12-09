@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from environs import Env
 
@@ -14,6 +15,19 @@ TELEGRAM_BOT_TOKEN = env.str("TELEGRAM_BOT_TOKEN", default="")
 TELEGRAM_CHAT_IDS = env.list("ADMINS", subcast=int, default=[])
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=['127.0.0.1', 'localhost'])
+
+# Analytics counters and search engine verification: each one is put on the pages only when set in .env.
+# Formats are checked at startup, so the values go into the page scripts as they are.
+YANDEX_METRIKA_ID = env.int("YANDEX_METRIKA_ID", default=None)
+GA_MEASUREMENT_ID = env.str(
+    "GA_MEASUREMENT_ID", default="", validate=lambda value: re.fullmatch(r"(G-[A-Z0-9]+)?", value) is not None,
+)
+GOOGLE_SITE_VERIFICATION = env.str(
+    "GOOGLE_SITE_VERIFICATION", default="", validate=lambda value: re.fullmatch(r"[\w-]*", value) is not None,
+)
+YANDEX_VERIFICATION = env.str(
+    "YANDEX_VERIFICATION", default="", validate=lambda value: re.fullmatch(r"[\w-]*", value) is not None,
+)
 
 # Company contacts: the one place for the site pages and the structured data.
 # The address and working days are translated in app_main/context_processors.py.
