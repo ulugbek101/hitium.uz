@@ -39,10 +39,10 @@
             "datePublished": "{{ project.finished_date|date:'Y-m-d' }}",
             "dateModified": "{{ project.updated|date:'Y-m-d' }}",
             "url": "https://hitium.uz{{ request.path }}",
-            "publisher": {% business_ld %}{% if project.project_images.first %},
+            "publisher": {% business_ld %}{% if project.project_images.all %},
             "image": {
                 "@type": "ImageObject",
-                "url": "https://hitium.uz{{ project.project_images.first.image.url }}"
+                "url": "https://hitium.uz{{ project.project_images.all.0.image.url }}"
             }{% endif %}
         }
     ]
@@ -71,7 +71,7 @@
 
 <!-- Hero Banner -->
 <section class="relative h-[38vh] min-h-[220px] max-h-[380px] overflow-hidden">
-    {% with first_img=project.project_images.first %}
+    {% with first_img=project.project_images.all.0 %}
     {% if first_img %}
     <div class="absolute inset-0 bg-cover bg-center scale-105"
          style="background-image: url('{{ first_img.image.url }}');"></div>
