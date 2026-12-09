@@ -5,7 +5,7 @@ from django.contrib.auth.admin import UserAdmin
 
 from unfold.admin import ModelAdmin, TabularInline
 
-from .models import Service, ServiceImage, Project, ProjectImage, Client, GalleryImage, Review, News, NewsMedia
+from .models import Service, ServiceImage, Project, ProjectImage, Client, GalleryImage, Review, News, NewsMedia, Lead
 
 admin.site.unregister(Group)
 admin.site.unregister(User)
@@ -123,6 +123,29 @@ class NewsAdmin(ModelAdmin):
         'slug_en': ['title_en'],
         'description': ['description_ru'],
     }
+
+
+@admin.register(Lead)
+class LeadAdmin(ModelAdmin):
+    """Leads are only looked at: they come from the site forms and are never edited by hand."""
+
+    list_display = ("id", "created", "full_name", "phone_number", "service_name", "is_delivered")
+    list_display_links = ("id", "full_name")
+    list_filter = ("is_delivered", "service", "language", "created")
+    search_fields = ("full_name", "phone_number", "address", "message")
+    date_hierarchy = "created"
+    list_per_page = 50
+    # Filtered lists skip the second COUNT(*) over the whole table
+    show_full_result_count = False
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 admin.site.site_header = "Административный панель Hitium.uz"
