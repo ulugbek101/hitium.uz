@@ -3,9 +3,11 @@ from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.contrib.auth.models import Group, User
 from django.contrib.auth.admin import UserAdmin
 
-from unfold.admin import ModelAdmin, TabularInline
+from unfold.admin import ModelAdmin, StackedInline, TabularInline
 
-from .models import Service, ServiceImage, Project, ProjectImage, Client, GalleryImage, Review, News, NewsMedia, Lead
+from .models import (
+    Service, ServiceImage, ServiceFAQ, Project, ProjectImage, Client, GalleryImage, Review, News, NewsMedia, Lead,
+)
 
 admin.site.unregister(Group)
 admin.site.unregister(User)
@@ -50,10 +52,19 @@ class ServiceImageInline(TabularInline):
     extra = 1
 
 
+class ServiceFAQInline(StackedInline):
+    model = ServiceFAQ
+    extra = 0
+    # Only the per-language fields: the base ones mirror the current language
+    exclude = ("question", "answer")
+
+
 @admin.register(Service)
 class ServiceAdmin(ModelAdmin):
     list_display = ("name",)
-    inlines = [ServiceImageInline]
+    inlines = [ServiceImageInline, ServiceFAQInline]
+    # Only the per-language fields: the base ones mirror the current language
+    exclude = ("duration", "price", "equipment", "steps")
     prepopulated_fields = {
         'name': ['name_ru'],
         'slug': ['name_ru'],
