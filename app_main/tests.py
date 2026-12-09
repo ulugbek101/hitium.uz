@@ -534,6 +534,8 @@ ANALYTICS = {
 
 
 class AnalyticsTests(PageTestCase):
+    # Set explicitly: the developer's .env may hold real ids
+    @override_settings(YANDEX_METRIKA_ID=None, GA_MEASUREMENT_ID="", GOOGLE_SITE_VERIFICATION="", YANDEX_VERIFICATION="")
     def test_nothing_on_the_page_without_ids(self):
         response = self.client.get(reverse("home_page"))
         for text in ("mc.yandex.ru", "googletagmanager.com", "google-site-verification", "yandex-verification", "reachGoal"):
