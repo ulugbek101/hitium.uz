@@ -1,0 +1,36 @@
+{% if analytics.metrika_id %}
+<noscript><div><img src="https://mc.yandex.ru/watch/{{ analytics.metrika_id }}" style="position:absolute; left:-9999px;" alt=""/></div></noscript>
+{% endif %}
+
+{% if analytics.metrika_id or analytics.ga_id %}
+{% comment %}
+Goals, sent to every enabled counter. In Metrika each needs a "JavaScript event" goal with the same id;
+in GA4 they come in as events by themselves.
+  lead_sent       the lead form went through (flagged by the success message after the redirect)
+  click_phone     a tel: link
+  click_email     a mailto: link
+  click_telegram  a link to t.me
+{% endcomment %}
+<script>
+(function () {
+    function reachGoal(goal) {
+        {% if analytics.metrika_id %}if (window.ym) ym({{ analytics.metrika_id }}, "reachGoal", goal);{% endif %}
+        {% if analytics.ga_id %}if (window.gtag) gtag("event", goal);{% endif %}
+    }
+
+    document.querySelectorAll("[data-goal]").forEach(function (element) {
+        reachGoal(element.dataset.goal);
+    });
+
+    // One listener for every contact link on the page, the ones added later included
+    document.addEventListener("click", function (event) {
+        var link = event.target.closest("a[href]");
+        if (!link) return;
+        var href = link.getAttribute("href");
+        if (href.indexOf("tel:") === 0) reachGoal("click_phone");
+        else if (href.indexOf("mailto:") === 0) reachGoal("click_email");
+        else if (href.indexOf("t.me/") !== -1) reachGoal("click_telegram");
+    });
+})();
+</script>
+{% endif %}

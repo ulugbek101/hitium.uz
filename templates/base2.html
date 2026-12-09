@@ -68,6 +68,7 @@
         .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
     </style>
 
+    {% include 'components/_analytics_head.html' %}
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-[#0e0f10] text-[#f5f5f5] antialiased leading-relaxed">
@@ -102,6 +103,8 @@ window.addEventListener("load", () => {
 {% block structured_data %}
 <script type="application/ld+json">{% business_ld root=True %}</script>
 {% endblock %}
+
+{% include 'components/_analytics_body.html' %}
 
 </body>
 </html>
