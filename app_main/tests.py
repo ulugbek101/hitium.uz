@@ -566,6 +566,25 @@ class AnalyticsTests(PageTestCase):
                 (self.assertContains if delivered else self.assertNotContains)(response, 'data-goal="lead_sent"')
 
 
+class SitemapTests(PageTestCase):
+    def test_every_url_has_all_languages_and_x_default_on_russian(self):
+        create_services(1)
+        create_projects(1)
+        content = self.client.get("/sitemap.xml").content.decode()
+        urls = re.findall(r"<url>(.*?)</url>", content, re.S)
+        self.assertTrue(urls)
+        for url in urls:
+            alternates = dict(re.findall(r'hreflang="([^"]+)" href="([^"]+)"', url))
+            self.assertEqual(set(alternates), {"ru", "uz", "en", "x-default"})
+            self.assertEqual(alternates["x-default"], alternates["ru"])
+
+    def test_sections_carry_their_last_change(self):
+        create_projects(1)
+        content = self.client.get("/sitemap.xml").content.decode()
+        projects_url = next(url for url in re.findall(r"<url>(.*?)</url>", content, re.S) if "/ru/projects/</loc>" in url)
+        self.assertIn(f"<lastmod>{timezone.localdate():%Y-%m-%d}</lastmod>", projects_url)
+
+
 class AnalyticsSettingsTests(SimpleTestCase):
     def test_empty_or_malformed_values_are_left_out(self):
         cases = {"": "", "G-ABC123": "G-ABC123", " G-ABC123 ": "G-ABC123", 'G-1"><script>': "", "g-abc123": ""}
