@@ -1,7 +1,7 @@
 {% extends 'base2.html' %}
 {% load bento seo i18n static %}
 
-{% block title %}{{ project.name }} | HITIUM — {% trans 'Выполненные работы' %}{% endblock %}
+{% block title %}{{ project.name }} | HITIUM{% endblock %}
 {% block meta_description %}{{ project.description|excerpt }}{% endblock %}
 {% block meta_keywords %}{% seo_keywords project 'name' %}, {% trans 'выполненные работы' %}, {% trans 'монтаж инженерных систем' %}, HITIUM, {% trans 'Узбекистан' %}{% if project.finished_date %}, {{ project.finished_date|date:"Y" }}{% endif %}{% endblock %}
 
