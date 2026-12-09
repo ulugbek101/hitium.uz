@@ -26,6 +26,24 @@ services:
       redis:
         condition: service_started
 
+  leads-bot:
+    build: .
+    container_name: hitium-leads-bot
+    command: python manage.py leads_bot
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/1
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      # web applies the migrations
+      web:
+        condition: service_started
+    restart: unless-stopped
+
   tailwind:
     image: node:22-alpine
     container_name: hitium-tailwind
