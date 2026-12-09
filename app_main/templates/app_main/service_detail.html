@@ -1,18 +1,18 @@
 {% extends 'base2.html' %}
 {% load bento seo i18n static %}
 
-{% block title %}{{ service.name }} | HITIUM — {% trans 'Инженерные системы Узбекистан' %}{% endblock %}
-{% block meta_description %}{{ service.description|truncatechars:155 }}{% endblock %}
+{% block title %}{{ service.page_title }}{% endblock %}
+{% block meta_description %}{{ service.page_description }}{% endblock %}
 {% block meta_keywords %}{% seo_keywords service 'name' %}, {% trans 'инженерные системы, монтаж, Узбекистан, Ташкент, Hitium' %}{% endblock %}
 
-{% block og_title %}{{ service.name }} | HITIUM{% endblock %}
-{% block og_description %}{{ service.description|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ service.page_title }}{% endblock %}
+{% block og_description %}{{ service.page_description }}{% endblock %}
 {% block og_image %}{% if service.header_bg %}https://hitium.uz{{ service.header_bg.url }}{% else %}https://hitium.uz{% static 'images/og-image.jpg' %}{% endif %}{% endblock %}
 {% block og_image_alt %}{{ service.name }}{% endblock %}
 {% block og_url %}https://hitium.uz{% url 'service_detail' slug=service.slug id=service.id %}{% endblock %}
 {% block canonical %}<link rel="canonical" href="https://hitium.uz{% url 'service_detail' slug=service.slug id=service.id %}"/>{% endblock %}
-{% block twitter_title %}{{ service.name }} | HITIUM{% endblock %}
-{% block twitter_description %}{{ service.description|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ service.page_title }}{% endblock %}
+{% block twitter_description %}{{ service.page_description }}{% endblock %}
 {% block twitter_image %}{% if service.header_bg %}https://hitium.uz{{ service.header_bg.url }}{% else %}https://hitium.uz{% static 'images/og-image.jpg' %}{% endif %}{% endblock %}
 
 {% block hreflang %}
@@ -59,7 +59,7 @@
     {% endif %}
     <div class="relative h-full flex flex-col items-center justify-center text-center px-4">
         <span class="font-accent text-[#ff5a00] text-xs uppercase tracking-widest mb-3">HITIUM</span>
-        <h1 class="font-display text-2xl sm:text-3xl lg:text-5xl font-bold text-white drop-shadow-lg max-w-3xl">{{ service.name }}</h1>
+        <h1 class="font-display text-2xl sm:text-3xl lg:text-5xl font-bold text-white drop-shadow-lg max-w-3xl">{{ service.heading }}</h1>
     </div>
 </section>
 

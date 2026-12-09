@@ -839,3 +839,7 @@ msgstr "Nimadir noto‘g‘ri ketdi"
 
 msgid "На сайте произошла ошибка. Обновите страницу через минуту или свяжитесь с нами напрямую."
 msgstr "Saytda xatolik yuz berdi. Bir daqiqadan so‘ng sahifani yangilang yoki biz bilan to‘g‘ridan-to‘g‘ri bog‘laning."
+
+#, python-format
+msgid "%(service)s в Ташкенте"
+msgstr "%(service)s Toshkentda"

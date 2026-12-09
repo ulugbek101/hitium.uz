@@ -2,16 +2,16 @@
 {% load bento seo i18n static %}
 
 {% block title %}{{ news.title }} | HITIUM — {% trans 'Новости' %}{% endblock %}
-{% block meta_description %}{{ news.description|truncatechars:155 }}{% endblock %}
+{% block meta_description %}{{ news.description|excerpt }}{% endblock %}
 {% block og_title %}{{ news.title }} | HITIUM{% endblock %}
-{% block og_description %}{{ news.description|truncatechars:155 }}{% endblock %}
+{% block og_description %}{{ news.description|excerpt }}{% endblock %}
 {% block meta_keywords %}{% seo_keywords news 'title' %}, {% trans 'Новости' %}, HITIUM, {% trans 'Узбекистан' %}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_image %}{% with cover=news.cover %}{% if cover %}https://hitium.uz{{ cover.file.url }}{% else %}https://hitium.uz{% static 'images/og-image.jpg' %}{% endif %}{% endwith %}{% endblock %}
 {% block og_image_alt %}{{ news.title }}{% endblock %}
 {% block og_url %}https://hitium.uz{% url 'news_detail' slug=news.slug id=news.id %}{% endblock %}
 {% block twitter_title %}{{ news.title }} | HITIUM{% endblock %}
-{% block twitter_description %}{{ news.description|truncatechars:155 }}{% endblock %}
+{% block twitter_description %}{{ news.description|excerpt }}{% endblock %}
 {% block twitter_image %}{% with cover=news.cover %}{% if cover %}https://hitium.uz{{ cover.file.url }}{% else %}https://hitium.uz{% static 'images/og-image.jpg' %}{% endif %}{% endwith %}{% endblock %}
 {% block canonical %}<link rel="canonical" href="https://hitium.uz{% url 'news_detail' slug=news.slug id=news.id %}"/>{% endblock %}
 
@@ -34,7 +34,7 @@
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     "headline": "{{ news.title|escapejs }}",
-    "description": "{{ news.description|truncatechars:200|escapejs }}",
+    "description": "{{ news.description|excerpt:200|escapejs }}",
     "image": ["{% with cover=news.cover %}{% if cover %}https://hitium.uz{{ cover.file.url }}{% else %}https://hitium.uz{% static 'images/og-image.jpg' %}{% endif %}{% endwith %}"],
     "datePublished": "{{ news.published_date|date:'Y-m-d' }}",
     "dateModified": "{{ news.updated|date:'c' }}",
