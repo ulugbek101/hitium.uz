@@ -758,3 +758,15 @@ msgstr "Mijozlarning HITIUM bilan ishlash haqidagi video fikrlari."
 
 msgid "Отзывов пока нет"
 msgstr "Hozircha fikrlar yo‘q"
+
+msgid "Проверьте имя, телефон и адрес и отправьте заявку ещё раз."
+msgstr "Ism, telefon va manzilni tekshirib, arizani qaytadan yuboring."
+
+msgid "Выберите услугу из списка и отправьте заявку ещё раз."
+msgstr "Ro‘yxatdan xizmatni tanlang va arizani qaytadan yuboring."
+
+msgid "Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время."
+msgstr "Rahmat! Arizangiz yuborildi, tez orada siz bilan bog‘lanamiz."
+
+msgid "Не удалось отправить заявку. Позвоните нам или напишите в Telegram."
+msgstr "Arizani yuborib bo‘lmadi. Bizga qo‘ng‘iroq qiling yoki Telegram orqali yozing."

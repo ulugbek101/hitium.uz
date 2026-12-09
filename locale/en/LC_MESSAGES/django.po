@@ -610,3 +610,15 @@ msgstr "Video reviews from clients about working with HITIUM."
 
 msgid "Отзывов пока нет"
 msgstr "No reviews yet"
+
+msgid "Проверьте имя, телефон и адрес и отправьте заявку ещё раз."
+msgstr "Please check your name, phone and address and send the request again."
+
+msgid "Выберите услугу из списка и отправьте заявку ещё раз."
+msgstr "Please choose a service from the list and send the request again."
+
+msgid "Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время."
+msgstr "Thank you! Your request has been sent, we will contact you shortly."
+
+msgid "Не удалось отправить заявку. Позвоните нам или напишите в Telegram."
+msgstr "We could not send your request. Please call us or message us on Telegram."
