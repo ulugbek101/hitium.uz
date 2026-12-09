@@ -2,9 +2,21 @@ import re
 
 from django import template
 from django.conf import settings
+from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 
+from ..contacts import business_structured_data, to_script_json
+
 register = template.Library()
+
+
+@register.simple_tag
+def business_ld(root=False):
+    """The company as schema.org LocalBusiness JSON: a whole document when root, otherwise a nested object."""
+    data = business_structured_data()
+    if root:
+        data = {"@context": "https://schema.org", **data}
+    return mark_safe(to_script_json(data))
 
 WORD = re.compile(r"\w[\w'ʻ’-]*\w|\w")
 STOP_WORDS = {"для", "при", "или", "как", "the", "and", "for", "with", "from", "uchun", "bilan", "hamda"}

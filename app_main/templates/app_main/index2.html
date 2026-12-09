@@ -11,11 +11,13 @@
         </div>
 
         <div class="flex flex-row items-center justify-center gap-4 flex-wrap mt-6">
-            <a href="tel:+998974458838"
+            <a href="tel:{{ contacts.phone }}"
                class="inline-flex items-center gap-2 text-sm lg:text-base px-4 lg:px-6 py-2 lg:py-3 rounded lg:rounded-lg bg-[#ff5a00] font-semibold lg:font-bold shadow-lg shadow-[#ff5a00]/20 hover:bg-[#d94e00] active:scale-95 transition">
-                <span class="material-symbols-outlined" style="font-size:18px;">call</span>{% trans 'Позвонить' %}
+                <span class="material-symbols-outlined" style="font-size:18px;">call</span>
+                {# A computer can't call, so it shows the number itself #}
+                <span class="lg:hidden">{% trans 'Позвонить' %}</span><span class="hidden lg:inline whitespace-nowrap">{{ contacts.phone_display }}</span>
             </a>
-            <a href="https://t.me/hitium"
+            <a href="{{ contacts.telegram }}"
                class="inline-flex items-center gap-2 text-sm lg:text-base px-4 lg:px-6 py-2 lg:py-3 rounded lg:rounded-lg bg-[#ff5a00] font-semibold lg:font-bold shadow-lg shadow-[#ff5a00]/20 hover:bg-[#d94e00] active:scale-95 transition">
                 <span class="material-icons text-sm">send</span>{% trans 'Написать в Telegram' %}
             </a>

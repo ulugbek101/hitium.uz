@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-{% load i18n static %}
+{% load i18n static seo %}
 <html lang="{{ LANGUAGE_CODE }}" class="scroll-pt-24 lg:scroll-pt-28">
 <head>
     <meta charset="UTF-8"/>
@@ -100,33 +100,7 @@ window.addEventListener("load", () => {
 
 <!-- LocalBusiness structured data (overrideable per page) -->
 {% block structured_data %}
-<script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "HITIUM",
-    "url": "https://hitium.uz",
-    "telephone": "+998974458838",
-    "email": "hitium@mail.ru",
-    "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "ул. Оханграбо, 1",
-        "addressLocality": "Ташкент",
-        "addressRegion": "Яшнабадский район",
-        "addressCountry": "UZ"
-    },
-    "openingHoursSpecification": [{
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-        "opens": "09:00",
-        "closes": "18:00"
-    }],
-    "sameAs": [
-        "https://t.me/hitium",
-        "https://www.instagram.com/hitiumuz/"
-    ]
-}
-</script>
+<script type="application/ld+json">{% business_ld root=True %}</script>
 {% endblock %}
 
 </body>

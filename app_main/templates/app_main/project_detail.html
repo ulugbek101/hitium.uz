@@ -39,29 +39,11 @@
             "datePublished": "{{ project.finished_date|date:'Y-m-d' }}",
             "dateModified": "{{ project.updated|date:'Y-m-d' }}",
             "url": "https://hitium.uz{{ request.path }}",
-            "publisher": {
-                "@type": "LocalBusiness",
-                "name": "HITIUM",
-                "url": "https://hitium.uz",
-                "telephone": "+998974458838",
-                "address": {
-                    "@type": "PostalAddress",
-                    "addressLocality": "Ташкент",
-                    "addressRegion": "Яшнабадский район",
-                    "addressCountry": "UZ"
-                }
-            }{% if project.project_images.first %},
+            "publisher": {% business_ld %}{% if project.project_images.first %},
             "image": {
                 "@type": "ImageObject",
                 "url": "https://hitium.uz{{ project.project_images.first.image.url }}"
             }{% endif %}
-        },
-        {
-            "@type": "LocalBusiness",
-            "name": "HITIUM",
-            "url": "https://hitium.uz",
-            "telephone": "+998974458838",
-            "sameAs": ["https://t.me/hitium", "https://www.instagram.com/hitiumuz/"]
         }
     ]
 }
@@ -122,12 +104,12 @@
             </div>
 
             <div class="flex flex-wrap gap-3 mt-8">
-                <a href="tel:+998974458838"
+                <a href="tel:{{ contacts.phone }}"
                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#ff5a00] font-semibold text-white text-sm hover:bg-[#d94e00] active:scale-95 transition shadow-lg shadow-[#ff5a00]/20">
                     <span class="material-symbols-outlined" style="font-size:18px;">call</span>
-                    +998 97 445 88 38
+                    {{ contacts.phone_display }}
                 </a>
-                <a href="https://t.me/hitium"
+                <a href="{{ contacts.telegram }}"
                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/10 font-semibold text-white text-sm hover:bg-white/20 active:scale-95 transition">
                     <span class="material-icons text-sm">send</span>
                     Telegram
