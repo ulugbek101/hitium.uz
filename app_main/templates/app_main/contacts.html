@@ -21,6 +21,7 @@
 
     <form class="max-w-md mx-auto flex flex-col gap-2 lg:gap-3 mt-6" method="post" action="{% url 'send_email' %}">
         {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}"/>
         <input name="full_name" type="text" placeholder="{% trans 'Ваше имя' %}" class="placeholder:text-sm lg:placeholder:text-base bg-white/10 px-3 lg:px-4 py-2 lg:py-3 rounded lg:rounded-lg focus:outline-none focus:ring-1 ring-white" required/>
         <div class="flex flex-row items-center gap-1">
             <input name="phone_number" type="tel" placeholder="{% trans 'Номер телефона' %}" class="placeholder:text-sm lg:placeholder:text-base px-3 lg:px-4 py-2 lg:py-3 rounded lg:rounded-lg w-full bg-white/10 focus:outline-none focus:ring-1 ring-white" required/>
