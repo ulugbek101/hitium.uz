@@ -185,6 +185,8 @@ LOGGING = {
     },
     "loggers": {
         "app_main": {"handlers": ["console"], "level": "INFO"},
+        # Polling start/stop and handler errors of the leads bot
+        "aiogram": {"handlers": ["console"], "level": "INFO"},
         # httpx logs every request URL at INFO, and Telegram URLs carry the bot token
         "httpx": {"level": "WARNING"},
     },
