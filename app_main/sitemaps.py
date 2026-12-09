@@ -1,11 +1,17 @@
 from django.contrib.sitemaps import Sitemap
+from django.db.models import Max
 from django.urls import reverse
+from django.utils.functional import cached_property
 
-from .models import News, Project, Service
+from .models import News, Project, Review, Service
+
+# x-default is the Russian version, as in the pages' own hreflang links.
+# Not Django's x_default: it builds the URL from LANGUAGE_CODE "ru-RU", and there are no /ru-ru/ pages.
+X_DEFAULT_LANGUAGE = "ru"
 
 
 class I18nSitemap(Sitemap):
-    """Lists every URL in all site languages with hreflang alternates."""
+    """Lists every URL in all site languages with hreflang alternates, x-default included."""
     i18n = True
     alternates = True
     protocol = "https"
@@ -20,6 +26,8 @@ class I18nSitemap(Sitemap):
             obj, _lang = url["item"]
             origin = "/".join(url["location"].split("/")[:3])
             url["images"] = [origin + image.url for image in self.images(obj)]
+            default = next(alt for alt in url["alternates"] if alt["lang_code"] == X_DEFAULT_LANGUAGE)
+            url["alternates"].append({"lang_code": "x-default", "location": default["location"]})
         return urls
 
 
@@ -28,6 +36,22 @@ class StaticPagesSitemap(I18nSitemap):
 
     def items(self):
         return ["home_page", "our_services", "reviews", "projects", "news", "contacts"]
+
+    @cached_property
+    def latest_changes(self):
+        """When the content of each section last changed: one query per section, read once per sitemap."""
+        latest = {
+            "our_services": Service.objects.aggregate(at=Max("updated"))["at"],
+            "projects": Project.objects.aggregate(at=Max("updated"))["at"],
+            "news": News.objects.aggregate(at=Max("updated"))["at"],
+            "reviews": Review.objects.filter(is_active=True).aggregate(at=Max("updated"))["at"],
+        }
+        # The home page shows all of them
+        latest["home_page"] = max(filter(None, latest.values()), default=None)
+        return latest
+
+    def lastmod(self, item):
+        return self.latest_changes.get(item)
 
     def location(self, item):
         return reverse(item)
