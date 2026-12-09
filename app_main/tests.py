@@ -13,7 +13,7 @@ from django.apps import apps as django_apps
 from django.conf import settings
 from django.contrib.messages import get_messages
 from django.db import connection
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -27,7 +27,7 @@ from .leads_bot import (
 from .models import Client, Lead, News, Project, ProjectImage, Review, Service, ServiceFAQ
 from .notifications import send_to_telegram
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
-from .views import HOME_SECTION_SIZE
+from .views import HOME_SECTION_SIZE, server_error
 
 # Home page sections that are left out while they have nothing to show
 SECTIONS = ("services", "reviews", "projects", "clients", "news")
@@ -564,6 +564,24 @@ class AnalyticsTests(PageTestCase):
             with self.subTest(delivered=delivered), mock.patch(SEND, new_callable=mock.AsyncMock, return_value=delivered):
                 response = self.client.post(reverse("send_email"), data, follow=True)
                 (self.assertContains if delivered else self.assertNotContains)(response, 'data-goal="lead_sent"')
+
+
+class ErrorPageTests(PageTestCase):
+    def test_404_is_site_styled_with_services_and_contacts(self):
+        service = create_services(1)[0]
+        response = self.client.get("/ru/no-such-page/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Страница не найдена", status_code=404)
+        self.assertContains(response, reverse("service_detail", kwargs={"slug": service.slug, "id": service.id}), status_code=404)
+        self.assertContains(response, "+998 97 445 88 38", status_code=404)
+        self.assertNotContains(response, 'rel="canonical"', status_code=404)
+
+    def test_500_needs_no_database(self):
+        with self.assertNumQueries(0):
+            response = server_error(RequestFactory().get("/"))
+        self.assertEqual(response.status_code, 500)
+        self.assertContains(response, "+998 97 445 88 38", status_code=500)
+        self.assertContains(response, 'href="tel:+998974458838"', status_code=500)
 
 
 class SitemapTests(PageTestCase):
