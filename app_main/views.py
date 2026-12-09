@@ -1,11 +1,11 @@
 from django.conf import settings
 from django.contrib import messages
+from django.http import HttpResponseNotAllowed
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.utils import translation
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
 
 from .forms import LeadForm, back_url
 from .models import Service, Project, Client, GalleryImage, Review, News
@@ -158,12 +158,15 @@ def contacts(request):
     return render(request, "app_main/contacts.html", context)
 
 
-@require_POST
 async def send_email(request):
     """
     Sends a lead to the admins in Telegram and tells the visitor whether it went through.
     Async so the requests to every admin chat run at once instead of one after another.
     """
+    # Not @require_POST: Django 4.2 view decorators don't support async views
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
     back = back_url(request)
     form = LeadForm(request.POST)
     if not form.is_valid():
