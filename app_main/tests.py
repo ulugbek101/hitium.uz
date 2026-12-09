@@ -1,16 +1,22 @@
 import asyncio
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timezone as dt_timezone
+from types import SimpleNamespace
 from unittest import mock
 
 import httpx
+from asgiref.sync import async_to_sync
+from django.conf import settings
 from django.contrib.messages import get_messages
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
 from .checks import lead_delivery_check
+from .leads_bot import (
+    MESSAGE_PREVIEW, PAGE_SIZE, SEPARATOR, IsAdmin, format_lead, format_page, get_page, page_keyboard,
+)
 from .models import Client, Lead, News, Project, Review, Service
 from .notifications import send_to_telegram
 from .templatetags.bento import BIG, HERO, bento_spans, featured_bento_spans
@@ -311,6 +317,77 @@ class ContactsTests(PageTestCase):
                 self.assertEqual(business["email"], "hitium@mail.ru")
                 self.assertEqual(business["address"]["streetAddress"], "ул. Оханграбо, 1")
                 self.assertIsInstance(business["geo"]["latitude"], float)
+
+
+class TimeZoneTests(SimpleTestCase):
+    def test_aware_datetimes_shown_in_tashkent(self):
+        self.assertTrue(settings.USE_TZ)
+        self.assertEqual(settings.TIME_ZONE, "Asia/Tashkent")
+
+
+def create_leads(count, **fields):
+    return Lead.objects.bulk_create(
+        Lead(full_name=f"lead {i}", phone_number=f"+99890000000{i}", address="Ташкент", service_name="Монтаж", **fields)
+        for i in range(count)
+    )
+
+
+class LeadsBotTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.leads = create_leads(12, is_delivered=True)
+
+    def test_pages_newest_first_with_total_range_and_page(self):
+        # Sync test: assertNumQueries can't be entered in an async one; the ORM still runs on this thread's connection
+        with self.assertNumQueries(2):
+            total, page, pages, leads = async_to_sync(get_page)(2)
+        self.assertEqual((total, page, pages), (12, 2, 3))
+        self.assertEqual([lead.pk for lead in leads], [lead.pk for lead in reversed(self.leads)][5:10])
+
+        text = format_page(total, page, pages, leads)
+        self.assertTrue(text.startswith("📋 <b>Всего заявок: 12</b>\nПоказаны 6–10 · Страница 2 из 3\n\n\n"))
+        self.assertEqual(text.count(SEPARATOR), PAGE_SIZE)
+
+    async def test_page_number_kept_within_pages(self):
+        for asked, (page, shown) in ((0, (1, 5)), (-3, (1, 5)), (3, (3, 2)), (99, (3, 2))):
+            with self.subTest(asked):
+                total, got, pages, leads = await get_page(asked)
+                self.assertEqual((got, len(leads)), (page, shown))
+        self.assertIn("Показаны 11–12 · Страница 3 из 3", format_page(*(await get_page(3))))
+
+    async def test_empty(self):
+        await Lead.objects.all().adelete()
+        self.assertEqual(format_page(*(await get_page(1))), "📋 Заявок пока нет.")
+
+    async def test_time_shown_in_tashkent(self):
+        lead = self.leads[0]
+        await Lead.objects.filter(pk=lead.pk).aupdate(created=datetime(2026, 12, 9, 9, 0, tzinfo=dt_timezone.utc))
+        lead = await Lead.objects.aget(pk=lead.pk)
+        self.assertIn(f"№{lead.pk}</b> · 09.12.2026 14:00", format_lead(lead))
+
+    def test_lead_text_escaped_cut_and_marked_when_not_delivered(self):
+        lead = Lead(pk=7, full_name="<b>иван</b>", phone_number="+998", address="A & B", service_name="S",
+                    message="x" * (MESSAGE_PREVIEW + 50), is_delivered=False, created=timezone.now())
+        text = format_lead(lead)
+        self.assertIn("&lt;B&gt;Иван&lt;/B&gt;", text)
+        self.assertIn("A &amp; B", text)
+        self.assertIn("💬 " + "x" * MESSAGE_PREVIEW + "…", text)
+        self.assertIn("⚠️ Не была доставлена в Telegram", text)
+
+    def test_keyboard_shows_only_existing_pages(self):
+        def labels(page, pages):
+            return [button.text for button in page_keyboard(page, pages).inline_keyboard[0]]
+
+        self.assertEqual(labels(1, 1), ["🔄 1/1"])
+        self.assertEqual(labels(1, 3), ["🔄 1/3", "Вперёд ▶"])
+        self.assertEqual(labels(2, 3), ["◀ Назад", "🔄 2/3", "Вперёд ▶"])
+        self.assertEqual(labels(3, 3), ["◀ Назад", "🔄 3/3"])
+
+    @override_settings(TELEGRAM_CHAT_IDS=[1])
+    async def test_only_admins(self):
+        self.assertTrue(await IsAdmin()(SimpleNamespace(from_user=SimpleNamespace(id=1))))
+        self.assertFalse(await IsAdmin()(SimpleNamespace(from_user=SimpleNamespace(id=2))))
+        self.assertFalse(await IsAdmin()(SimpleNamespace(from_user=None)))
 
 
 class LeadDeliveryCheckTests(SimpleTestCase):
