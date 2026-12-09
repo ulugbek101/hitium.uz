@@ -634,6 +634,29 @@ class SearchTextTests(PageTestCase):
         self.assertEqual(html.count("<h1"), 1)
 
 
+seo_texts_migration = importlib.import_module("app_main.migrations.0012_service_seo_texts")
+
+
+class ApprovedSearchTextTests(PageTestCase):
+    def test_home_page_names_the_city(self):
+        html = self.client.get(reverse("home_page")).content.decode()
+        self.assertIn("<title>Монтаж оборудования и инженерных систем в Ташкенте | HITIUM</title>", html)
+        self.assertRegex(html, r"<h1[^>]*>Монтаж промышленного оборудования и инженерных систем в Ташкенте</h1>")
+
+    def test_migration_fills_only_empty_fields(self):
+        service = Service.objects.create(
+            name_ru="Котельные", slug_ru="montazh-kotelnykh", slug="montazh-kotelnykh", description="Text",
+            h1_ru="Свой заголовок",
+        )
+        seo_texts_migration.fill_texts(django_apps, None)
+        service.refresh_from_db()
+        self.assertEqual(service.h1_ru, "Свой заголовок")
+        self.assertEqual(service.seo_title_ru, "Монтаж котельных под ключ в Ташкенте | HITIUM")
+        self.assertEqual(service.seo_title, service.seo_title_ru)
+        self.assertEqual(service.seo_title_en, "Turnkey Boiler Room Installation in Tashkent | HITIUM")
+        self.assertTrue(140 <= len(service.meta_description_uz) <= 160)
+
+
 class ErrorPageTests(PageTestCase):
     def test_404_is_site_styled_with_services_and_contacts(self):
         service = create_services(1)[0]
