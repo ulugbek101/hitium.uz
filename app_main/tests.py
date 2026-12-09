@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from datetime import date
 from unittest import mock
 
@@ -264,6 +265,41 @@ class TelegramTests(SimpleTestCase):
         with self.assertLogs("app_main.notifications", "ERROR"):
             self.assertFalse(await send_to_telegram("text", transport=transport))
         self.assertEqual(state["chats"], [])
+
+
+LD_JSON = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+
+
+class ContactsTests(PageTestCase):
+    def test_contacts_shown_as_text_on_every_page(self):
+        service = create_services(1)[0]
+        pages = ("contacts", "home_page", "our_services", "projects", "news", "reviews")
+        urls = [reverse(page) for page in pages] + [reverse("service_detail", kwargs={"slug": service.slug, "id": service.id})]
+        for url in urls:
+            with self.subTest(url):
+                response = self.client.get(url)
+                for text in ("+998 97 445 88 38", 'href="tel:+998974458838"', 'href="mailto:hitium@mail.ru"',
+                             "hitium@mail.ru", "Ташкент, Яшнабадский район, ул. Оханграбо, 1", "Пн–Сб, 09:00–18:00"):
+                    self.assertContains(response, text)
+
+    def test_contacts_page_is_the_contacts_block(self):
+        response = self.client.get(reverse("contacts"))
+        self.assertContains(response, '<h1 class="font-display', count=1)
+        # The footer's copy of the block is left out, so the page has a single form
+        self.assertContains(response, f'action="{reverse("send_email")}"', count=1)
+
+    def test_structured_data_is_valid_json_with_contacts(self):
+        service = create_services(1)[0]
+        for url in (reverse("home_page"), reverse("service_detail", kwargs={"slug": service.slug, "id": service.id})):
+            with self.subTest(url):
+                documents = [json.loads(block) for block in LD_JSON.findall(self.client.get(url).content.decode())]
+                business = next(
+                    doc.get("provider", doc) for doc in documents if "LocalBusiness" in json.dumps(doc)
+                )
+                self.assertEqual(business["telephone"], "+998974458838")
+                self.assertEqual(business["email"], "hitium@mail.ru")
+                self.assertEqual(business["address"]["streetAddress"], "ул. Оханграбо, 1")
+                self.assertIsInstance(business["geo"]["latitude"], float)
 
 
 class LeadDeliveryCheckTests(SimpleTestCase):
