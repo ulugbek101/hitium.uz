@@ -550,6 +550,7 @@ class AnalyticsTests(PageTestCase):
             '<meta name="yandex-verification" content="yandex-code"/>',
             'ym(12345, "init"', "webvisor: true", "gtag/js?id=G-TEST123", 'gtag("config", "G-TEST123")',
             'ym(12345, "reachGoal", goal)', 'gtag("event", goal)', "click_phone", "click_email", "click_telegram",
+            "click_instagram",
         ):
             self.assertContains(response, text)
 

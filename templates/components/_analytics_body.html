@@ -10,6 +10,7 @@ in GA4 they come in as events by themselves.
   click_phone     a tel: link
   click_email     a mailto: link
   click_telegram  a link to t.me
+  click_instagram a link to instagram.com
 {% endcomment %}
 <script>
 (function () {
@@ -30,6 +31,7 @@ in GA4 they come in as events by themselves.
         if (href.indexOf("tel:") === 0) reachGoal("click_phone");
         else if (href.indexOf("mailto:") === 0) reachGoal("click_email");
         else if (href.indexOf("t.me/") !== -1) reachGoal("click_telegram");
+        else if (href.indexOf("instagram.com/") !== -1) reachGoal("click_instagram");
     });
 })();
 </script>
