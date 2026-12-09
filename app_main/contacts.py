@@ -31,6 +31,8 @@ def business_structured_data():
     """schema.org LocalBusiness of the company in the current language."""
     return {
         "@type": "LocalBusiness",
+        # One id for the company everywhere, so other markup (Service.provider) can point at it
+        "@id": "https://hitium.uz/#organization",
         "name": "HITIUM",
         "url": "https://hitium.uz",
         "telephone": CONTACTS["phone"],

@@ -2,10 +2,11 @@ import re
 
 from django import template
 from django.conf import settings
+from django.urls import reverse
 from django.utils.safestring import mark_safe
-from django.utils.translation import get_language
+from django.utils.translation import get_language, gettext
 
-from ..contacts import business_structured_data, to_script_json
+from ..contacts import CONTACTS, business_structured_data, to_script_json
 
 register = template.Library()
 
@@ -16,6 +17,43 @@ def business_ld(root=False):
     data = business_structured_data()
     if root:
         data = {"@context": "https://schema.org", **data}
+    return mark_safe(to_script_json(data))
+
+
+def excerpt(text, limit):
+    """The start of the text, at most `limit` characters, cut at a word boundary and without an ellipsis."""
+    text = " ".join(str(text or "").split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit + 1].rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:—–-")
+
+
+@register.filter(name="excerpt")
+def excerpt_filter(text, limit):
+    return excerpt(text, int(limit))
+
+
+@register.simple_tag
+def service_ld(service):
+    """schema.org Service of a service page in the current language."""
+    url = "https://hitium.uz" + reverse("service_detail", kwargs={"slug": service.slug, "id": service.id})
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "@id": f"{url}#service",
+        "name": str(service.name),
+        "serviceType": str(service.name),
+        "description": excerpt(service.description, 300),
+        "url": url,
+        "provider": business_structured_data(),
+        "areaServed": [
+            {"@type": "City", "name": str(CONTACTS["city"])},
+            {"@type": "Country", "name": gettext("Узбекистан")},
+        ],
+    }
+    if service.header_bg:
+        data["image"] = f"https://hitium.uz{service.header_bg.url}"
     return mark_safe(to_script_json(data))
 
 

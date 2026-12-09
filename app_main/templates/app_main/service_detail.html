@@ -23,17 +23,7 @@
 {% endblock %}
 
 {% block structured_data %}
-<script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "name": "{{ service.name|escapejs }}",
-    "description": "{{ service.description|truncatechars:200|escapejs }}",
-    "provider": {% business_ld %},
-    "areaServed": { "@type": "Country", "name": "Uzbekistan" }{% if service.header_bg %},
-    "image": "https://hitium.uz{{ service.header_bg.url }}"{% endif %}
-}
-</script>
+<script type="application/ld+json">{% service_ld service %}</script>
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
