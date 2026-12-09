@@ -82,6 +82,7 @@ PROJECTS = [
         "description_en": "Installed pump groups, distribution manifolds and a heat metering unit.",
         "finished_date": date(2025, 11, 20),
         "images": ["project-photos/photo_2025-12-05_12-27-51.jpg", "project-photos/photo_2025-12-05_12-27-58.jpg"],
+        "services": ["montazh-kotelnykh"],
     },
     {
         "name_ru": "Установка чиллеров на кровле торгового центра",
@@ -95,6 +96,7 @@ PROJECTS = [
         "description_en": "Lifted the chillers onto the roof by crane, installed chilled-water piping and commissioned the system.",
         "finished_date": date(2024, 5, 15),
         "images": ["project-photos/Рисунок35.jpg", "project-photos/Рисунок28.jpg"],
+        "services": ["montazh-promyshlennogo-oborudovaniya"],
     },
     {
         "name_ru": "Монтаж линии розлива на заводе напитков",
@@ -108,6 +110,7 @@ PROJECTS = [
         "description_en": "Installed the bottling line, connected the equipment with stainless steel piping and commissioned it.",
         "finished_date": date(2025, 12, 5),
         "images": ["project-photos/photo_2025-12-05_11-58-07.jpg", "project-photos/photo_2025-12-05_11-58-08.jpg"],
+        "services": ["montazh-promyshlennogo-oborudovaniya"],
     },
     {
         "name_ru": "Установка резервуаров из нержавеющей стали",
@@ -121,6 +124,7 @@ PROJECTS = [
         "description_en": "Installed and piped product storage tanks, insulated them and ran pressure tests.",
         "finished_date": date(2025, 3, 18),
         "images": ["10.JPG", "123.jpg"],
+        "services": ["montazh-promyshlennogo-oborudovaniya", "vodoprovod-i-kanalizaciya"],
     },
 ]
 
@@ -231,15 +235,18 @@ class Command(BaseCommand):
             Review.objects.all().delete()
             Client.objects.all().delete()
 
+            services_by_slug = {}
             for order, data in enumerate(SERVICES, start=1):
                 fields = {k: v for k, v in data.items() if k != "images"}
                 service = Service.objects.create(order=order, **fields)
+                services_by_slug[service.slug_ru] = service
                 ServiceImage.objects.bulk_create(ServiceImage(service=service, image=path) for path in data["images"])
 
             for data in PROJECTS:
-                fields = {k: v for k, v in data.items() if k != "images"}
+                fields = {k: v for k, v in data.items() if k not in ("images", "services")}
                 project = Project.objects.create(**fields)
                 ProjectImage.objects.bulk_create(ProjectImage(project=project, image=path) for path in data["images"])
+                project.services.set([services_by_slug[slug] for slug in data["services"]])
 
             for data in NEWS:
                 fields = {k: v for k, v in data.items() if k != "media"}
