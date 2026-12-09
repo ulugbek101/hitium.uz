@@ -1,4 +1,7 @@
 from django.db import models
+from django.utils.translation import gettext
+
+from .text import META_DESCRIPTION_LENGTH, excerpt
 from .validators import NEWS_VIDEO_MAX_MB, VIDEO_EXTENSIONS, validate_news_media, validate_video_size
 
 
@@ -29,6 +32,32 @@ class Service(BaseModel):
         blank=True, verbose_name="Оборудование и бренды", help_text="По одному пункту в строке",
     )
     steps = models.TextField(blank=True, verbose_name="Этапы работ", help_text="По одному этапу в строке, по порядку")
+    # Search engine texts; empty ones are built from the name and description
+    seo_title = models.CharField(
+        max_length=70, blank=True, verbose_name="SEO-заголовок (title)",
+        help_text="До 60 знаков, с городом. Например: Монтаж котельных под ключ в Ташкенте | HITIUM. "
+                  "Пусто — «<название> в Ташкенте | HITIUM»",
+    )
+    h1 = models.CharField(
+        max_length=150, blank=True, verbose_name="Заголовок страницы (H1)",
+        help_text="Название услуги с уточнением и городом. Пусто — название услуги",
+    )
+    meta_description = models.CharField(
+        max_length=170, blank=True, verbose_name="Описание для поиска (meta description)",
+        help_text="140–160 знаков: услуга, довод (проекты), Ташкент, призыв. Пусто — начало описания",
+    )
+
+    @property
+    def page_title(self):
+        return self.seo_title or gettext("%(service)s в Ташкенте") % {"service": self.name} + " | HITIUM"
+
+    @property
+    def heading(self):
+        return self.h1 or self.name
+
+    @property
+    def page_description(self):
+        return self.meta_description or excerpt(self.description, META_DESCRIPTION_LENGTH)
 
     # Translated fields may hold NULL, hence the `or ""`
     @property

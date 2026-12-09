@@ -4,7 +4,9 @@ from .models import Service, ServiceFAQ, Project, ProjectImage, GalleryImage, Ne
 
 @register(Service)
 class ServiceTranslationOptions(TranslationOptions):
-    fields = ('name', 'description', 'slug', 'duration', 'price', 'equipment', 'steps')
+    fields = (
+        'name', 'description', 'slug', 'duration', 'price', 'equipment', 'steps', 'seo_title', 'h1', 'meta_description',
+    )
 
 
 @register(ServiceFAQ)

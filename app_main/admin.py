@@ -64,7 +64,7 @@ class ServiceAdmin(ModelAdmin):
     list_display = ("name",)
     inlines = [ServiceImageInline, ServiceFAQInline]
     # Only the per-language fields: the base ones mirror the current language
-    exclude = ("duration", "price", "equipment", "steps")
+    exclude = ("duration", "price", "equipment", "steps", "seo_title", "h1", "meta_description")
     prepopulated_fields = {
         'name': ['name_ru'],
         'slug': ['name_ru'],
