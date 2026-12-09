@@ -1,5 +1,5 @@
-import datetime
 from django.conf import settings
+from django.utils import timezone
 from django.utils.translation import get_language_info, get_language
 
 from .contacts import CONTACTS
@@ -21,7 +21,8 @@ def global_variables(request):
         "full_language_name": full_language_name,
         "language_flags": language_flags,
         "current_language_flag": language_flags.get(code),
-        "current_year": datetime.date.today().year,
+        # The server clock runs in UTC: the year is taken in TIME_ZONE (Asia/Tashkent)
+        "current_year": timezone.localdate().year,
         "contacts": CONTACTS,
     }
     return context
