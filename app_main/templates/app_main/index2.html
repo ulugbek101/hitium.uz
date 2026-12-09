@@ -1,12 +1,20 @@
 {% extends 'base2.html' %}
 {% load bento i18n static %}
 
+{# Search texts approved by the owner on 2026-12-09 (docs/seo-drafts.md) #}
+{% block title %}{% trans 'Монтаж оборудования и инженерных систем в Ташкенте | HITIUM' %}{% endblock %}
+{% block meta_description %}{% trans 'Монтаж и изготовление промышленного оборудования, котельных, вентиляции и холодоснабжения в Ташкенте. Проекты для Coca-Cola и Tetra Pak. Оставьте заявку.' %}{% endblock %}
+{% block og_title %}{% trans 'Монтаж оборудования и инженерных систем в Ташкенте | HITIUM' %}{% endblock %}
+{% block og_description %}{% trans 'Монтаж и изготовление промышленного оборудования, котельных, вентиляции и холодоснабжения в Ташкенте. Проекты для Coca-Cola и Tetra Pak. Оставьте заявку.' %}{% endblock %}
+{% block twitter_title %}{% trans 'Монтаж оборудования и инженерных систем в Ташкенте | HITIUM' %}{% endblock %}
+{% block twitter_description %}{% trans 'Монтаж и изготовление промышленного оборудования, котельных, вентиляции и холодоснабжения в Ташкенте. Проекты для Coca-Cola и Tetra Pak. Оставьте заявку.' %}{% endblock %}
+
 {% block content %}
     <section style="background-image: url('{% static 'images/home-page-header-bg.jpg' %}'); background-repeat: no-repeat; background-size: cover; background-position: bottom;" class="text-center py-12 lg:py-24 px-1 lg:px-5 bg-linear-to-b from-[#ff5a00]/10 to-transparent border-b border-white/5"
             id="home">
         <div class="inline-block max-w-4xl mx-2 px-4 lg:px-10 py-5 lg:py-7 rounded-xl lg:rounded-2xl bg-black/20 backdrop-blur-[3px] border border-white/10">
             <span class="font-accent font-bold text-[#ff5a00] text-xs uppercase tracking-widest [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">HITIUM</span>
-            <h1 class="font-display text-2xl lg:text-4xl font-bold text-white tracking-tight mt-2 [text-shadow:0_2px_12px_rgba(0,0,0,0.6)]">{% trans 'HITIUM — инженерные системы и монтаж' %}</h1>
+            <h1 class="font-display text-2xl lg:text-4xl font-bold text-white tracking-tight mt-2 [text-shadow:0_2px_12px_rgba(0,0,0,0.6)]">{% trans 'Монтаж промышленного оборудования и инженерных систем в Ташкенте' %}</h1>
             <p class="text-white/90 mt-3 max-w-2xl mx-auto text-sm lg:text-base font-light [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]">{% trans 'Мы создаём надёжные инженерные решения, которые делают здания комфортными, безопасными и энергоэффективными.' %}</p>
         </div>
 

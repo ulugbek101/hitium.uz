@@ -843,3 +843,12 @@ msgstr "Saytda xatolik yuz berdi. Bir daqiqadan so‘ng sahifani yangilang yoki 
 #, python-format
 msgid "%(service)s в Ташкенте"
 msgstr "%(service)s Toshkentda"
+
+msgid "Монтаж оборудования и инженерных систем в Ташкенте | HITIUM"
+msgstr "Toshkentda uskuna va muhandislik tizimlari montaji | HITIUM"
+
+msgid "Монтаж промышленного оборудования и инженерных систем в Ташкенте"
+msgstr "Toshkentda sanoat uskunalari va muhandislik tizimlari montaji"
+
+msgid "Монтаж и изготовление промышленного оборудования, котельных, вентиляции и холодоснабжения в Ташкенте. Проекты для Coca-Cola и Tetra Pak. Оставьте заявку."
+msgstr "Toshkentda sanoat uskunalari, qozonxonalar, shamollatish va sovutish tizimlarini montaj qilish. Coca-Cola va Tetra Pak loyihalari. Ariza qoldiring."

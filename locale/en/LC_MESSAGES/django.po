@@ -695,3 +695,12 @@ msgstr "The site ran into an error. Reload the page in a minute or contact us di
 #, python-format
 msgid "%(service)s в Ташкенте"
 msgstr "%(service)s in Tashkent"
+
+msgid "Монтаж оборудования и инженерных систем в Ташкенте | HITIUM"
+msgstr "Equipment and Engineering Installation in Tashkent | HITIUM"
+
+msgid "Монтаж промышленного оборудования и инженерных систем в Ташкенте"
+msgstr "Industrial Equipment and Engineering Systems Installation in Tashkent"
+
+msgid "Монтаж и изготовление промышленного оборудования, котельных, вентиляции и холодоснабжения в Ташкенте. Проекты для Coca-Cola и Tetra Pak. Оставьте заявку."
+msgstr "Installation and manufacturing of industrial equipment, boiler rooms, ventilation and cooling in Tashkent. Projects for Coca-Cola and Tetra Pak. Send a request."
