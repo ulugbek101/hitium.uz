@@ -131,8 +131,10 @@ class NewsMediaInline(TabularInline):
 
 @admin.register(News)
 class NewsAdmin(ModelAdmin):
-    list_display = ("title", "published_date", "priority")
+    list_display = ("title", "kind", "published_date", "priority")
     list_editable = ("priority",)
+    list_filter = ("kind", "services")
+    filter_horizontal = ("services",)
     inlines = [NewsMediaInline]
     prepopulated_fields = {
         'title': ['title_ru'],

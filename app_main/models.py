@@ -209,6 +209,21 @@ class News(BaseModel):
         help_text="Чем меньше число, тем выше новость в списке (1 — большая карточка вверху). "
                   "Без приоритета новости сортируются по дате публикации",
     )
+    # Expert articles live in the same section as news (audit item 07)
+    NEWS, ARTICLE = "news", "article"
+    kind = models.CharField(
+        max_length=10, choices=[(NEWS, "Новость"), (ARTICLE, "Статья")], default=NEWS, verbose_name="Тип",
+        help_text="Статья — экспертный материал (например, «как выбрать чиллер»), новость — событие компании",
+    )
+    author = models.CharField(max_length=150, blank=True, verbose_name="Автор", help_text="Имя и должность автора статьи")
+    services = models.ManyToManyField(
+        to="Service", related_name="news_items", blank=True, verbose_name="Связанные услуги",
+        help_text="Ссылки на эти услуги появятся под текстом",
+    )
+
+    @property
+    def is_article(self):
+        return self.kind == self.ARTICLE
 
     @property
     def cover(self):
