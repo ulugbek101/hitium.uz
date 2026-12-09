@@ -190,7 +190,7 @@ class LeadFormTests(PageTestCase):
 
     def last_message(self, response):
         message = list(get_messages(response.wsgi_request))[-1]
-        return message.tags
+        return message.level_tag
 
     @mock.patch(SEND, new_callable=mock.AsyncMock, return_value=True)
     def test_lead_saved_sent_and_visitor_stays_on_page(self, send):
@@ -317,6 +317,45 @@ class ContactsTests(PageTestCase):
                 self.assertEqual(business["email"], "hitium@mail.ru")
                 self.assertEqual(business["address"]["streetAddress"], "ул. Оханграбо, 1")
                 self.assertIsInstance(business["geo"]["latitude"], float)
+
+
+ANALYTICS = {
+    "YANDEX_METRIKA_ID": 12345,
+    "GA_MEASUREMENT_ID": "G-TEST123",
+    "GOOGLE_SITE_VERIFICATION": "google-code",
+    "YANDEX_VERIFICATION": "yandex-code",
+}
+
+
+class AnalyticsTests(PageTestCase):
+    def test_nothing_on_the_page_without_ids(self):
+        response = self.client.get(reverse("home_page"))
+        for text in ("mc.yandex.ru", "googletagmanager.com", "google-site-verification", "yandex-verification", "reachGoal"):
+            self.assertNotContains(response, text)
+
+    @override_settings(**ANALYTICS)
+    def test_counters_goals_and_verification_when_set(self):
+        response = self.client.get(reverse("home_page"))
+        for text in (
+            '<meta name="google-site-verification" content="google-code"/>',
+            '<meta name="yandex-verification" content="yandex-code"/>',
+            'ym(12345, "init"', "webvisor: true", "gtag/js?id=G-TEST123", 'gtag("config", "G-TEST123")',
+            'ym(12345, "reachGoal", goal)', 'gtag("event", goal)', "click_phone", "click_email", "click_telegram",
+        ):
+            self.assertContains(response, text)
+
+    @override_settings(**ANALYTICS)
+    def test_admin_has_no_counters(self):
+        self.assertNotContains(self.client.get(reverse("admin:login")), "mc.yandex.ru")
+
+    @override_settings(**ANALYTICS)
+    def test_only_a_delivered_lead_is_reported_as_goal(self):
+        service = create_services(1)[0]
+        data = {**LEAD, "service_id": service.pk, "next": reverse("contacts")}
+        for delivered in (True, False):
+            with self.subTest(delivered=delivered), mock.patch(SEND, new_callable=mock.AsyncMock, return_value=delivered):
+                response = self.client.post(reverse("send_email"), data, follow=True)
+                (self.assertContains if delivered else self.assertNotContains)(response, 'data-goal="lead_sent"')
 
 
 class TimeZoneTests(SimpleTestCase):
